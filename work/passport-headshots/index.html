@@ -52,6 +52,8 @@ nav ul a:hover{color:var(--text)}
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--on-accent);font-weight:600;padding:12px 22px;border-radius:999px;font-size:.95rem;transition:transform .15s,background .15s;border:0;cursor:pointer}
 .btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+nav .wrap{gap:16px}nav ul a{white-space:nowrap}
+@media (max-width:1000px){nav ul{gap:14px;font-size:.84rem}}
 @media (max-width:760px){nav ul{display:none}}
 @media (max-width:420px){.logo{font-size:.85rem;gap:8px}.ring{width:28px;height:28px}nav .btn{padding:10px 18px}}
 
@@ -164,6 +166,17 @@ html.lb-open{overflow:hidden}
 .rv-stars{color:#ffc94d;letter-spacing:2px;font-size:.95rem}.rv-stars i{font-style:normal;color:var(--line)}
 @media (max-width:1000px){.rv-list{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.rv-list{grid-template-columns:1fr}}
+/* /reviews/ page (Dan 11/30): every review, full text, photo beside it; long ones elsewhere link here */
+.rv-more{margin-top:24px;text-align:center}
+.rv-more-link{display:inline-block;margin-top:6px;color:var(--accent2);font-size:.9rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.rv-how{max-width:62ch;margin:0 0 22px;padding:12px 16px;border-left:3px solid var(--accent2);background:var(--card);border-radius:0 10px 10px 0;color:var(--text);font-size:.98rem}
+.rv-all{display:grid;gap:18px;max-width:920px}
+.rv-wide{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:start;scroll-margin-top:96px}
+.rv-wide.no-ph{grid-template-columns:1fr}
+.rv-wide .rv-ph{aspect-ratio:4/5}
+.rv-date{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+.rv-hit{border-color:var(--accent2)}
+@media (max-width:640px){.rv-wide{grid-template-columns:1fr}.rv-wide .rv-ph{aspect-ratio:4/3}}
 .g-grid .rv-tag{position:absolute;left:10px;top:10px;background:color-mix(in srgb,var(--bg) 80%,transparent);color:#ffc94d;font-size:.75rem;font-weight:600;padding:4px 10px;border-radius:999px}
 .lb-review{max-width:min(640px,92vw);text-align:center}
 .lb-review .rv{background:transparent;border:0;padding:4px 0;gap:4px}
@@ -240,7 +253,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <body class="gallery-page" data-slug="passport-headshots">
 <nav><div class="wrap">
   <a href="../../" class="logo"><img class="ring" src="../../media/fc-badge.png" alt="" width="34" height="34">FULL CIRCLE STUDIOS</a>
-  <ul><li><a href="../../#services">Services</a></li><li><a href="../../#work">Work</a></li><li><a href="../../runs/">Recent Runs</a></li><li><a href="../../#pricing">Pricing</a></li><li><a href="../../#about">About</a></li></ul>
+  <ul><li><a href="../../#services">Services</a></li><li><a href="../../#work">Work</a></li><li><a href="../../runs/">Recent Runs</a></li><li><a href="../../reviews/">Reviews</a></li><li><a href="../../#pricing">Pricing</a></li><li><a href="../../#about">About</a></li></ul>
   <a href="../../#book" class="btn">Book</a>
 </div></nav>
 
