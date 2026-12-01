@@ -495,7 +495,7 @@ document.getElementById('bookform').addEventListener('submit', function(e){
     if(e.ctrlKey||e.metaKey||e.altKey) return;
     var t=e.target.tagName; if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||e.target.isContentEditable) return;
     var k=e.key.toLowerCase();
-    if(k==="s") live(); else if(k==="n") next(); else if(k==="r") reset(); else if(k==="escape"){var n=document.getElementById("demo-next"); if(n) n.remove();}
+    if(k==="f") live(); else if(k==="c") next(); else if(k==="s") reset(); else if(k==="escape"){var n=document.getElementById("demo-next"); if(n) n.remove();}
   });
   window.fcsDemo={live:live,next:next,reset:reset};
 })();
