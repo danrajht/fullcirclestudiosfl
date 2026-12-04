@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#04060c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sunday League">
+<title>Sunday League</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#04060c;--card:#0c1630;--line:#1a2950;--text:#edf1fa;--muted:#8d9bbb;--accent:#2d6bff;--soft:#a9bde6}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 32px)}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--soft);outline-offset:3px}
+h1{font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.sub{color:var(--muted);margin-top:4px}
+/* code */
+#gate{display:flex;flex-direction:column;justify-content:center;min-height:75dvh;max-width:360px;margin:0 auto}
+#gate img{width:72px;height:72px;border-radius:16px;margin-bottom:20px}
+#gate label{display:block;margin:28px 0 8px;color:var(--soft)}
+#code{width:100%;height:52px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px}
+.go{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:650}
+.go:disabled{opacity:.6}
+#err{min-height:24px;margin-top:12px;color:#ffb4a8}
+/* list */
+.weeks{display:flex;gap:8px;overflow-x:auto;margin:20px -16px 4px;padding:4px 16px;scrollbar-width:none}
+.weeks::-webkit-scrollbar{display:none}
+.weeks button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--muted)}
+.weeks button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:650}
+.date{color:var(--muted);margin:16px 0 12px}
+.games{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.game{display:flex;align-items:center;gap:14px;width:100%;padding:10px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.th{position:relative;flex:none;width:136px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#0b2a8a}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th span{position:absolute;right:5px;bottom:5px;padding:1px 6px;border-radius:5px;background:#000c;font-size:12px;font-variant-numeric:tabular-nums}
+.game b{display:block;font-size:18px}
+.game small{color:var(--muted);font-size:14px}
+.game .new{color:#7ea6ff}
+/* player */
+.back{min-height:44px;padding:0 12px 0 0;border:0;background:none;color:var(--soft)}
+.vid{position:relative;aspect-ratio:16/9;margin:8px -16px 18px;background:#000}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:20px;border-radius:12px;background:var(--accent);color:#fff;text-decoration:none;font-weight:650}
+.next{width:100%;min-height:52px;margin-top:12px;border-radius:12px;border:1px solid var(--line);background:none}
+#tip{margin-top:28px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;color:var(--soft);font-size:15px}
+#tip button{min-height:44px;border:0;background:none;color:var(--muted);padding:0;display:block}
+@media(min-width:760px){.vid{margin-inline:0;border-radius:14px;overflow:hidden}}
+@media(max-width:350px){.th{width:108px}}
+</style>
+</head>
+<body>
+<main id="gate" hidden>
+  <img src="icon-192.png" alt="">
+  <h1>Sunday League</h1>
+  <p class="sub">Every game, before it hits YouTube.</p>
+  <form id="f">
+    <label for="code">Group code</label>
+    <input id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <button class="go" id="go">Watch the games</button>
+    <p id="err" role="alert"></p>
+  </form>
+</main>
+<main id="list" hidden>
+  <h1>Sunday League</h1>
+  <p class="sub">Full games, straight off the cameras. Edited versions land on YouTube later.</p>
+  <div class="weeks" id="weeks"></div>
+  <p class="date" id="date"></p>
+  <div class="games" id="games"></div>
+  <div id="tip" hidden>Put this on your home screen: tap Share, then Add to Home Screen. It asks for the code one more time there.<button id="tipx">Got it</button></div>
+</main>
+<main id="watch" hidden>
+  <button class="back" id="back">&larr; All games</button>
+  <div class="vid" id="vid"></div>
+  <h1 id="wt"></h1>
+  <p class="sub" id="ws"></p>
+  <a class="yt" id="final" target="_blank" rel="noopener">Watch the edited version</a>
+  <button class="next" id="next"></button>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch {} }, del(k) { try { localStorage.removeItem(k) } catch {} } };
+const un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+let D = null, stamp = '', week = 0, seen = new Set(JSON.parse(store.get('sl-seen') || '[]'));
+
+const getBlob = async () => { const r = await fetch('data.json', { cache: 'no-store' }); if (!r.ok) throw Error('net'); return r.json() };
+async function open_(blob, code) {
+  const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: un64(blob.salt), iterations: blob.iter }, raw, 512));
+  const iv = un64(blob.iv), ct = un64(blob.ct), both = new Uint8Array(iv.length + ct.length); both.set(iv); both.set(ct, iv.length);
+  const mk = await crypto.subtle.importKey('raw', bits.slice(32), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+  if (!await crypto.subtle.verify('HMAC', mk, un64(blob.mac), both)) throw Error('code');
+  const ek = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-CBC', false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, ek, ct)));
+}
+async function unlock(code) {
+  const blob = await getBlob();
+  if (D && blob.mac === stamp) return false;
+  D = await open_(blob, code); stamp = blob.mac; store.set('sl-code', code); return true;
+}
+const show = id => { for (const m of ['gate', 'list', 'watch']) $(m).hidden = m !== id };
+const clock = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}` };
+const day = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e };
+
+function drawList() {
+  if (week >= D.weeks.length) week = 0;
+  const W = D.weeks[week];
+  $('weeks').replaceChildren(...D.weeks.map((w, i) => { const b = el('button', '', w.week); b.setAttribute('aria-pressed', i === week); b.onclick = () => { week = i; drawList() }; return b }));
+  $('date').textContent = `${day(W.date)}, ${W.games.length} game${W.games.length === 1 ? '' : 's'}`;
+  $('games').replaceChildren(...W.games.map(g => {
+    const b = el('button', 'game'), th = el('div', 'th'), im = el('img'), t = el('div');
+    im.alt = ''; im.loading = 'lazy'; im.src = g.thumb || `https://i.ytimg.com/vi/${g.yt}/mqdefault.jpg`; im.onerror = () => im.remove();
+    th.append(im, el('span', '', clock(g.sec)));
+    t.append(el('b', '', g.label || g.name));
+    t.append(g.final ? el('small', '', 'Edited version is out') : seen.has(g.yt) ? el('small', '', 'Opened') : el('small', 'new', 'New'));
+    b.append(th, t); b.onclick = () => { location.hash = g.yt }; return b;
+  }));
+}
+function route() {
+  if (!D) return;
+  const id = location.hash.slice(1);
+  let W, i = -1;
+  for (const w of D.weeks) { const k = w.games.findIndex(g => g.yt === id); if (k >= 0) { W = w; i = k; break } }
+  if (i < 0) { $('vid').replaceChildren(); drawList(); show('list'); $('tip').hidden = !!(store.get('sl-tip') || navigator.standalone || matchMedia('(display-mode: standalone)').matches || !/iPhone|iPad/.test(navigator.userAgent)); return }
+  const g = W.games[i], n = W.games[i + 1]; week = D.weeks.indexOf(W);
+  seen.add(g.yt); store.set('sl-seen', JSON.stringify([...seen].slice(-200)));
+  const f = el('iframe'); f.title = g.label || g.name; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true;
+  f.referrerPolicy = 'strict-origin-when-cross-origin'; f.src = `https://www.youtube-nocookie.com/embed/${g.yt}?playsinline=1&rel=0`;
+  $('vid').replaceChildren(f);
+  $('wt').textContent = g.label || g.name; $('ws').textContent = `${W.week}, ${day(W.date)}`;
+  $('final').hidden = !g.final; if (g.final) $('final').href = `https://youtu.be/${g.final}`;
+  $('next').hidden = !n; if (n) { $('next').textContent = `Next: ${n.label || n.name}`; $('next').onclick = () => location.replace('#' + n.yt) }
+  show('watch'); scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+$('back').onclick = () => { location.hash = '' };
+$('tipx').onclick = () => { store.set('sl-tip', '1'); $('tip').hidden = true };
+$('f').onsubmit = async e => {
+  e.preventDefault(); const c = norm($('code').value);
+  if (!c) { $('err').textContent = 'Type the code from the group chat.'; return }
+  $('go').disabled = true; $('go').textContent = 'Checking...'; $('err').textContent = '';
+  try { await unlock(c); $('code').blur(); route() }
+  catch (x) { $('err').textContent = x.message === 'code' ? "That code isn't right. Check the group chat." : "Couldn't load the games. Check your signal and try again." }
+  $('go').disabled = false; $('go').textContent = 'Watch the games';
+};
+async function start() {
+  const c = store.get('sl-code');
+  if (!c) return show('gate');
+  try { await unlock(c); route() }
+  catch (x) { show('gate'); if (x.message === 'code') { store.del('sl-code'); $('err').textContent = 'The code changed. Get the new one from the group chat.' } else { $('code').value = c; $('err').textContent = "Couldn't load the games. Check your signal and try again." } }
+}
+// back in the app: pick up new games, never while a video is open
+document.addEventListener('visibilitychange', async () => { if (document.hidden || !D || $('list').hidden) return; try { if (await unlock(store.get('sl-code') || '') && !$('list').hidden) drawList() } catch {} });
+start();
+</script>
+</body>
+</html>
