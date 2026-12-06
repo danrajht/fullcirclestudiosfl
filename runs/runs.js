@@ -57,6 +57,7 @@
   if (me) me.addEventListener('click', function () { if (cur) toggle(cur); });
   document.addEventListener('lb:show', function (e) { cur = e.detail && e.detail.b; render(); });
   var m = /^#p=([\w-]+)$/.exec(location.hash);              /* opened from a shared link before this script ran */
+  if (m && !valid[m[1]] && /^\d+-/.test(m[1])) m[1] = m[1].split('-')[0];   /* an older link to one look (#p=22-poster): gallery.js opened #22 */
   if (m && lb && !lb.hidden && valid[m[1]]) cur = m[1];
 
   /* ---- Tag me panel ---- */
@@ -188,15 +189,46 @@
     [].forEach.call(document.querySelectorAll('.g-grid .save'), function (a) { wire(a, 'Save'); });
     var lbSave = lb && lb.querySelector('.lb-save'), cap = lb && lb.querySelector('figcaption');
     if (lbSave) wire(lbSave, 'Save photo');
+    /* 12/6: a photo with more than one edit is one tile; the viewer shows buttons for its edits (p.v, main first).
+       Save saves the edit showing. When every photo has the same edits (Haverhill: Pop, Clean) the one picked carries on to the next photo. */
+    var vers = lb && lb.querySelector('.lb-vers'), want = null, shown = null;
+    var same = data.length > 0 && data.every(function (p) { return p.v && p.v.map(function (q) { return q.k; }).join('|') === data[0].v.map(function (q) { return q.k; }).join('|'); });
+    function verOf(p) {
+      if (!p.v) return null;
+      if (same && want) for (var j = 0; j < p.v.length; j++) if (p.v[j].k === want) return p.v[j];
+      return p.v[0];
+    }
+    if (lb) lb.pickVer = verOf;                                 /* gallery.js opens this edit first */
+    function info(q, i) {
+      if (cap && q.lab) cap.textContent = q.lab + '  ·  ' + (i + 1) + ' / ' + data.length;
+      if (lbSave) {
+        lbSave.setAttribute('href', q.l); lbSave.setAttribute('download', q.dl || '');
+        lbSave.removeAttribute('aria-busy'); lbSave.textContent = 'Save photo';
+        lbSave.setAttribute('aria-label', 'Save photo ' + (q.lab || ''));
+        if (share) getFile(q.l, q.dl).catch(function () {});   /* ready before the tap */
+      }
+      if (vers) [].forEach.call(vers.children, function (bt, j) { bt.setAttribute('aria-pressed', shown && shown.v && shown.v[j] === q ? 'true' : 'false'); });
+    }
     function onShow(b) {
       var x = byB[b]; if (!x) return;
-      if (cap && x.p.lab) cap.textContent = x.p.lab + '  ·  ' + (x.i + 1) + ' / ' + data.length;
-      if (lbSave) {
-        lbSave.setAttribute('href', x.p.l); lbSave.setAttribute('download', x.p.dl || '');
-        lbSave.removeAttribute('aria-busy'); lbSave.textContent = 'Save photo';
-        lbSave.setAttribute('aria-label', 'Save photo ' + (x.p.lab || ''));
-        if (share) getFile(x.p.l, x.p.dl).catch(function () {});   /* ready before the tap */
+      var p = x.p, q = verOf(p) || p, had = vers && vers.contains(document.activeElement);   /* keyboard: keep focus on the edit buttons */
+      if (vers) {
+        vers.textContent = '';
+        if (p.v) p.v.forEach(function (v) {
+          var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = v.k;
+          bt.setAttribute('aria-label', 'Show the ' + v.k + ' edit');
+          bt.addEventListener('click', function () {
+            if (shown !== p || bt.getAttribute('aria-pressed') === 'true') return;
+            if (same) want = v.k;
+            document.dispatchEvent(new CustomEvent('lb:load', { detail: v }));
+            info(v, x.i);
+          });
+          vers.appendChild(bt);
+        });
+        vers.hidden = !p.v;
       }
+      shown = p; info(q, x.i);
+      if (had) { var on = vers.querySelector('[aria-pressed="true"]'); if (on) on.focus(); else if (lb.querySelector('.lb-x')) lb.querySelector('.lb-x').focus(); }
     }
     document.addEventListener('lb:show', function (e) { if (e.detail) onShow(e.detail.b); });
     if (cur) onShow(cur);                                       /* opened from a shared #p= link before this ran */
