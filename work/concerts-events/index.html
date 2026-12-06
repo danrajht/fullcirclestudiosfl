@@ -159,6 +159,9 @@ section{padding:96px 0}
 .g-grid .ph-empty{display:grid;place-items:center;border:1px dashed var(--line);cursor:default;color:var(--muted);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
 @media (max-width:1000px){.g-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.g-grid{grid-template-columns:1fr}.g-head{padding-top:110px}}
+.g-grid .ph-wide{aspect-ratio:4/3}
+@media (min-width:641px){.g-grid .ph-wide{grid-column:span 2}}
+@media (min-width:1001px){.g-grid .ph-wide+.ph{aspect-ratio:auto;height:100%}}
 .lb{position:fixed;inset:0;z-index:100;background:#000000f5;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
 .lb[hidden]{display:none}
 .lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%}
@@ -291,7 +294,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <section class="g-body"><div class="wrap">
   <div class="g-grid">
     <button class="ph" type="button" data-i="0" data-b="01-ig20" aria-label="Open photo 1 of 5"><img src="t/01-ig20-600.jpg" srcset="t/01-ig20-600.jpg 600w, t/01-ig20-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Concert and event photo by Full Circle Studios (1 of 5)" loading="eager" decoding="async"></button>
-    <button class="ph" type="button" data-i="1" data-b="02-ig04" aria-label="Open photo 2 of 5"><img src="t/02-ig04-600.jpg" srcset="t/02-ig04-600.jpg 600w, t/02-ig04-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Concert and event photo by Full Circle Studios (2 of 5)" loading="eager" decoding="async"></button>
+    <button class="ph" type="button" data-i="1" data-b="02-ig04" aria-label="Open photo 2 of 5"><img style="object-position:50% 22%" src="t/02-ig04-600.jpg" srcset="t/02-ig04-600.jpg 600w, t/02-ig04-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Concert and event photo by Full Circle Studios (2 of 5)" loading="eager" decoding="async"></button>
     <button class="ph" type="button" data-i="2" data-b="03-ig13" aria-label="Open photo 3 of 5"><img src="t/03-ig13-600.jpg" srcset="t/03-ig13-600.jpg 600w, t/03-ig13-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Concert and event photo by Full Circle Studios (3 of 5)" loading="eager" decoding="async"></button>
     <button class="ph" type="button" data-i="3" data-b="04-ig03" aria-label="Open photo 4 of 5"><img src="t/04-ig03-600.jpg" srcset="t/04-ig03-600.jpg 600w, t/04-ig03-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Concert and event photo by Full Circle Studios (4 of 5)" loading="lazy" decoding="async"></button>
     <button class="ph" type="button" data-i="4" data-b="05-ig09" aria-label="Open photo 5 of 5"><img src="t/05-ig09-600.jpg" srcset="t/05-ig09-600.jpg 600w, t/05-ig09-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Concert and event photo by Full Circle Studios (5 of 5)" loading="lazy" decoding="async"></button>
