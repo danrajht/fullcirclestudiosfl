@@ -128,7 +128,7 @@
         how.textContent = 'The form opened in a new tab: tap Submit there. Thanks for tagging yourself!';
       } else {
         var msg = 'Tag: ' + runLabel + "\nThat's me in: " + list + '\nName: ' + name + '\nInstagram: ' + (ig || '-') +
-                  '\nWearing: ' + wearing + '\nWant the final edits: ' + (wants ? 'Yes' : 'No') + '\n' + location.origin + location.pathname;
+                  '\nWearing: ' + wearing + (run.free ? '\nTag me when you post: ' : '\nWant the final edits: ') + (wants ? 'Yes' : 'No') + '\n' + location.origin + location.pathname;
         /* copy synchronously (still inside the tap) so phones don't block the new tab */
         var ta = document.createElement('textarea'); ta.value = msg; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0';
         form.appendChild(ta); ta.select(); ta.setSelectionRange(0, msg.length);
@@ -143,8 +143,62 @@
     });
   }
 
-  /* the previews carry a mark, but don't make saving them easy either */
-  document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
-  document.addEventListener('dragstart', function (e) { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
+  if (run.free) freeRun();
+  else {
+    /* the previews carry a mark, but don't make saving them easy either */
+    document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
+    document.addEventListener('dragstart', function (e) { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
+  }
   render();
+
+  /* ---- free run (Dan 12/6): Save buttons. Computers + Android: the link is a normal download.
+     iPhone/iPad: a download lands in Files, so share the photo instead (Save Image puts it in Photos). The share sheet
+     must open inside the tap: the lightbox fetches the photo when it opens; a grid button that has to fetch first
+     asks for a second tap if the phone says the tap ran out ("Ready: tap to save"). */
+  function freeRun() {
+    var data = []; try { data = JSON.parse(document.getElementById('photos').textContent || '[]'); } catch (e) {}
+    var byB = {}; data.forEach(function (p, i) { byB[p.b] = { p: p, i: i }; });
+    var ios = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var share = ios && !!navigator.canShare && !!window.File, files = {}, getting = {};
+    function getFile(href, name) {
+      if (files[href]) return Promise.resolve(files[href]);
+      if (!getting[href]) getting[href] = fetch(href).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+        .then(function (bl) { var f = new File([bl], name || 'Full Circle Studios.jpg', { type: 'image/jpeg' }); files[href] = f; return f; })
+        .catch(function (e) { delete getting[href]; throw e; });
+      return getting[href];
+    }
+    function wire(a, label) {
+      a.addEventListener('click', function (e) {
+        if (!share) return;                                   /* plain download */
+        e.preventDefault();
+        var href = a.getAttribute('href'), name = a.getAttribute('download');
+        var plain = function () { a.removeAttribute('aria-busy'); a.textContent = label; window.location.href = href; };
+        var f = files[href];
+        if (f) { if (navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).then(function () { a.textContent = label; }).catch(function () { a.textContent = label; }); else plain(); return; }
+        if (a.getAttribute('aria-busy') === 'true') return;
+        a.setAttribute('aria-busy', 'true'); a.textContent = 'Getting it…';
+        getFile(href, name).then(function (f2) {
+          a.removeAttribute('aria-busy');
+          if (!navigator.canShare({ files: [f2] })) return plain();
+          navigator.share({ files: [f2] }).then(function () { a.textContent = label; })
+            .catch(function (er) { a.textContent = er && er.name === 'NotAllowedError' ? 'Ready: tap to save' : label; });
+        }).catch(plain);
+      });
+    }
+    [].forEach.call(document.querySelectorAll('.g-grid .save'), function (a) { wire(a, 'Save'); });
+    var lbSave = lb && lb.querySelector('.lb-save'), cap = lb && lb.querySelector('figcaption');
+    if (lbSave) wire(lbSave, 'Save photo');
+    function onShow(b) {
+      var x = byB[b]; if (!x) return;
+      if (cap && x.p.lab) cap.textContent = x.p.lab + '  ·  ' + (x.i + 1) + ' / ' + data.length;
+      if (lbSave) {
+        lbSave.setAttribute('href', x.p.l); lbSave.setAttribute('download', x.p.dl || '');
+        lbSave.removeAttribute('aria-busy'); lbSave.textContent = 'Save photo';
+        lbSave.setAttribute('aria-label', 'Save photo ' + (x.p.lab || ''));
+        if (share) getFile(x.p.l, x.p.dl).catch(function () {});   /* ready before the tap */
+      }
+    }
+    document.addEventListener('lb:show', function (e) { if (e.detail) onShow(e.detail.b); });
+    if (cur) onShow(cur);                                       /* opened from a shared #p= link before this ran */
+  }
 })();

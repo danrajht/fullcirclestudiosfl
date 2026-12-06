@@ -65,7 +65,7 @@
     else if (e.key === 'ArrowLeft' && data.length > 1) { e.preventDefault(); show(cur - 1); }
     else if (e.key === 'ArrowRight' && data.length > 1) { e.preventDefault(); show(cur + 1); }
     else if (e.key === 'Tab') {                       /* focus trap: cycle through the visible buttons */
-      var f = [btnX, btnP, btnN, lb.querySelector('.lb-rate')].filter(function (x) { return x && !x.hidden; });
+      var f = [btnX, btnP, btnN, lb.querySelector('.lb-save'), lb.querySelector('.lb-rate')].filter(function (x) { return x && !x.hidden; });
       var k = f.indexOf(document.activeElement);
       e.preventDefault();
       f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
