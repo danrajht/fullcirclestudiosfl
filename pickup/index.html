@@ -107,6 +107,7 @@ a.run:hover{border-color:var(--accent);transform:translateY(-2px)}
 .day[aria-pressed="true"] i.has{background:#fff}
 .meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:.95rem;margin-top:6px}
 .meta a{color:var(--accent2);text-decoration:underline;text-underline-offset:3px}
+.meta .maps{white-space:nowrap}
 .big{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
 .big .n{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .big .n b{font-family:"Archivo Black";font-size:2.6rem;line-height:1}
@@ -150,6 +151,30 @@ details[open].box summary::after{content:"–"}
 .film-cta img{width:54px;height:54px;flex:none}
 .film-cta p{color:var(--muted);font-size:.92rem}
 .film-cta b{color:var(--text)}
+/* Ask Dan / Ask Josh to film (12/7): copy a message + open their Instagram DMs */
+.filmers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.filmer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;padding:10px 8px;border-radius:16px;background:var(--accent);color:var(--on-accent);font-weight:700;text-align:center;line-height:1.2;transition:filter .15s}
+.filmer:active{filter:brightness(1.15)}
+.filmer small{font-weight:500;font-size:.78rem;opacity:.85;overflow-wrap:anywhere}
+@media (max-width:360px){.filmers{grid-template-columns:1fr}.filmer{min-height:56px}}  /* small phones: "@staymotivatedjosh" doesn't break mid-word */
+.msg{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:.92rem;color:var(--text);overflow-wrap:anywhere}
+.sent{display:grid;gap:10px}
+.sent .row .btn{flex:1 1 140px}
+/* How it works (12/7) */
+.newhere{display:flex;align-items:center;gap:12px;margin-top:22px;background:linear-gradient(135deg,#0b2a8a66,var(--card));border:1px solid var(--accent);border-radius:16px;padding:14px 12px 14px 16px}
+.newhere a{flex:1;font-size:.95rem}
+.newhere a b{color:var(--text)}
+.newhere a span{color:var(--accent2);font-weight:600;white-space:nowrap}
+.newhere button{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer}
+.head p a.how{color:var(--accent2);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.howvid{margin-top:22px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:420px}
+.howvid video{display:block;width:100%;height:auto;max-height:78vh}
+.steps{list-style:none;display:grid;gap:10px;margin-top:22px;counter-reset:st}
+.steps li{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;counter-increment:st}
+.steps li::before{content:counter(st);grid-row:span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-family:"Archivo Black";font-size:1rem}
+.steps b{font-size:1rem}
+.steps p{color:var(--muted);font-size:.92rem;grid-column:2}
+.steps .play{grid-column:2;justify-self:start;margin-top:4px;background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--accent2);font-size:.82rem;font-weight:600;padding:4px 12px;cursor:pointer}
 .adm{display:grid;gap:8px}
 .adm .it{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.9rem}
 .adm .it.hid{opacity:.5}
@@ -202,6 +227,10 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  // who films runs (Dan 12/7): a tap copies a ready message and opens their Instagram DMs; they paste and send
+  var FILMERS = [{ id: 'dan', name: 'Dan', ig: 'kodak_dann' }, { id: 'josh', name: 'Josh', ig: 'staymotivatedjosh' }];
+  // the "How it works" video: fill in src + the second each step starts at once the video is made (empty = steps only)
+  var HOW_VIDEO = { src: '', poster: '', at: [] };
 
   var app = document.getElementById('app');
   var S = null;              // last good state from the server
@@ -210,6 +239,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   var flash = null;          // one-time banner on the next render
   var spotDay = {};          // chosen day per spot page
   var adminState = null;
+  var filmSent = null;       // the last "Ask … to film" message on this visit (kept through redraws)
 
   // ---- small helpers ----
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -233,7 +263,19 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   function total(r) { return r.players.reduce(function (a, p) { return a + 1 + (p.plus || 0); }, 0); }
   function runName(r) { var p = park(r.parkId); return r.title || (p ? p.name : 'Run'); }
   function placeLine(r) { var p = park(r.parkId); if (!p) return ''; return (r.title && r.title !== p.name ? p.name : (p.address || p.name)); }
-  function mapUrl(p) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.name + (p.address ? ', ' + p.address : ', Palm Beach County, FL')); }
+  // Map links (Dan 12/7): iPhone/iPad show "Apple Maps · Google Maps" and people pick; everything else shows "Google Maps"
+  // (Android and computers have no Apple Maps app). Both open directions to the spot.
+  // iPadOS Safari says "Macintosh", so a Mac UA with a touch screen counts as an iPad.
+  var APPLE_DEVICE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  function placeQuery(p) { var q = p.name + ', ' + (p.address || 'Palm Beach County'); return /\b(FL|Florida)\.?\s*(\d{5})?\s*$/i.test(q) ? q : q + ', FL'; } // ends with the state (+ zip)? else add it ("Florida Ave" isn't the state)
+  function appleMapsUrl(p) { return 'https://maps.apple.com/?daddr=' + encodeURIComponent(placeQuery(p)); }
+  function googleMapsUrl(p) { return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(placeQuery(p)); }
+  // Apple Maps opens in the same tab: Safari hands it to the Maps app, so a new tab would just sit there empty.
+  function mapLink(p) {
+    var g = '<a href="' + esc(googleMapsUrl(p)) + '" target="_blank" rel="noopener" aria-label="Directions in Google Maps">Google Maps</a>';
+    if (!APPLE_DEVICE) return g;
+    return '<span class="maps"><a href="' + esc(appleMapsUrl(p)) + '" aria-label="Directions in Apple Maps">Apple Maps</a> · ' + g + '</span>';
+  }
   function runUrl(r) { return location.origin + location.pathname + '#/run/' + encodeURIComponent(r.id); }
   function eastNow() { // minutes since midnight in Palm Beach, whatever the phone's own time zone
     try {
@@ -302,6 +344,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   function render() {
     var r = route();
     if (r[0] === 'admin') return viewAdmin();
+    if (r[0] === 'how') return viewHow();          // works even before the board loads (or while it's offline)
     if (!S) { app.innerHTML = offline ? offBox() : '<p class="loading">Loading the runs…</p>'; return; }
     if (r[0] === 'run') return viewRun(r[1]);
     if (r[0] === 'spot') return viewSpot(r[1]);
@@ -325,8 +368,10 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   function viewHome() {
     var runs = S.runs.filter(function (r) { return !ended(r); }), html = offBanner() + flashBanner();
     html += '<div class="head"><div class="eyebrow">Palm Beach · Pickup basketball</div><h1>Pickup Runs</h1>' +
-      '<p>Find a run, tap <b>I\'m in</b>, or open your own. Every run has its own link to drop in the group chat. No app, no sign-up.</p>' +
-      '<div class="cta"><a class="btn" href="#/new">+ Open a run</a><button class="btn ghost" type="button" id="tospots">Find a spot</button></div></div>';
+      '<p>Find a run, tap <b>I\'m in</b>, or open your own. Every run has its own link to drop in the group chat. No app, no sign-up. <a class="how" href="#/how">How it works →</a></p>' +
+      '<div class="cta"><a class="btn" href="#/new">+ Open a run</a><button class="btn ghost" type="button" id="tospots">Find a spot</button></div>' +
+      (ls('pk_how') ? '' : '<div class="newhere" id="newhere"><a href="#/how"><b>New here?</b> See how it works in a minute. <span>Show me →</span></a><button type="button" id="nhx" aria-label="Hide this">×</button></div>') +
+      '</div>';
     html += '<section class="sec"><h2>Coming up <small>' + runs.length + ' open</small></h2>';
     if (!runs.length) html += '<div class="empty">No runs open yet. Be the first.<br><a class="btn" href="#/new">+ Open a run</a></div>';
     else {
@@ -349,9 +394,42 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
     html += filmCta();
     app.innerHTML = html;
     document.getElementById('tospots').onclick = function () { document.getElementById('spots').scrollIntoView({ behavior: 'smooth' }); };
+    var nhx = document.getElementById('nhx');
+    if (nhx) nhx.onclick = function () { ls('pk_how', 1); document.getElementById('newhere').remove(); };
   }
   function filmCta() {
-    return '<div class="film-cta"><img src="../media/fc-badge.png" alt=""><div><p><b>Want your run filmed?</b> I shoot pickup runs around Palm Beach: photos, highlight reels, the whole game. Open the run and tap <b>Ask Dan to film</b>.</p><p style="margin-top:6px"><a href="../runs/" style="color:var(--accent2);text-decoration:underline">See the runs I\'ve shot →</a></p></div></div>';
+    return '<div class="film-cta"><img src="../media/fc-badge.png" alt=""><div><p><b>Want your run filmed?</b> Dan (@kodak_dann) and Josh (@staymotivatedjosh) shoot pickup runs around Palm Beach: photos, highlight reels, the whole game. Open the run and tap <b>Ask Dan</b> or <b>Ask Josh</b>.</p><p style="margin-top:6px"><a href="../runs/" style="color:var(--accent2);text-decoration:underline">See recent runs →</a></p></div></div>';
+  }
+
+  // ---- How it works: #/how ----
+  var STEPS = [
+    ['Find a run', 'Coming up shows every open run. Tap one. Or tap <b>Find a spot</b> to see one court\'s next two weeks.'],
+    ['See who\'s in', 'The count, the names, and how many more it needs.'],
+    ['Get there', 'Tap <b>Google Maps</b> under the address for directions. On an iPhone you can pick <b>Apple Maps</b> too.'],
+    ['Tap I\'m in', 'Type your first name, pick +1 if you\'re bringing someone, tap <b>I\'m in</b>. No sign-up.'],
+    ['Plans changed?', 'Change who you\'re bringing with − and +, or tap <b>I\'m out</b>.'],
+    ['Tell the group chat', 'Tap <b>Copy for group chat</b> and paste it, or <b>Share link</b>.'],
+    ['Open your own run', 'Tap <b>+ Open a run</b>: spot, day, time, how many. Court not listed? Pick <b>+ New spot</b>.'],
+    ['Get it filmed', 'Tap <b>Ask Dan</b> or <b>Ask Josh to film</b>. Your message is copied and Instagram opens: paste and send.']
+  ];
+  function viewHow() {
+    ls('pk_how', 1);
+    var v = HOW_VIDEO.src;
+    var html = '<a class="back" href="#/">← All runs</a><div class="head"><div class="eyebrow">Pickup Runs</div><h1>How it works</h1>' +
+      '<p>One minute. Works on any phone, no app, no sign-up.</p></div>';
+    if (v) html += '<div class="howvid"><video id="hv" src="' + esc(v) + '"' + (HOW_VIDEO.poster ? ' poster="' + esc(HOW_VIDEO.poster) + '"' : '') + ' controls playsinline preload="metadata"></video></div>';
+    html += '<ol class="steps">' + STEPS.map(function (s, i) {
+      var t = v && HOW_VIDEO.at[i] != null ? HOW_VIDEO.at[i] : null;
+      return '<li><b>' + esc(s[0]) + '</b><p>' + s[1] + '</p>' + (t != null ? '<button class="play" type="button" data-t="' + t + '">▶ Watch this part</button>' : '') + '</li>';
+    }).join('') + '</ol>';
+    html += '<div class="cta" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px"><a class="btn" href="#/">See what\'s coming up</a><a class="btn ghost" href="#/new">+ Open a run</a></div>';
+    app.innerHTML = html;
+    app.querySelectorAll('.play').forEach(function (b) { b.onclick = function () {
+      var hv = document.getElementById('hv'); if (!hv) return;
+      hv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try { hv.currentTime = +b.dataset.t; } catch (e) {}
+      var p = hv.play(); if (p && p.catch) p.catch(function () {});
+    }; });
   }
 
   function viewSpot(id) {
@@ -361,7 +439,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
     var runs = S.runs.filter(function (r) { return r.parkId === id; });
     var html = offBanner() + '<a class="back" href="#/">← All runs</a>' +
       '<div class="head"><div class="eyebrow">' + (p.main ? 'Main spot' : 'Spot') + '</div><h1>' + esc(p.name) + '</h1>' +
-      '<div class="meta"><span>' + esc(p.address || 'Palm Beach County') + '</span><a href="' + esc(mapUrl(p)) + '" target="_blank" rel="noopener">Directions</a></div></div>';
+      '<div class="meta"><span>' + esc(p.address || 'Palm Beach County') + '</span>' + mapLink(p) + '</div></div>';
     html += '<section class="sec"><h2>Pick a day</h2><div class="days" role="group" aria-label="Days">';
     for (var i = 0; i < 14; i++) {
       var day = addDays(S.today, i), d = D(day), has = runs.some(function (r) { return r.date === day; });
@@ -387,9 +465,9 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
     var html = offBanner() + flashBanner() + '<a class="back" href="#/spot/' + encodeURIComponent(r.parkId) + '">← ' + esc(p.name) + '</a>' +
       '<div class="head"><div class="eyebrow">' + esc(dayLong(r.date)) + ' · ' + esc(fmtTime(r.time)) + (r.weekly ? ' · every week' : '') + '</div>' +
       '<h1>' + esc(runName(r)) + '</h1>' +
-      '<div class="meta"><span>' + esc(p.name) + (p.address ? ' · ' + esc(p.address) : '') + '</span><a href="' + esc(mapUrl(p)) + '" target="_blank" rel="noopener">Directions</a></div>' +
+      '<div class="meta"><span>' + esc(p.name) + (p.address ? ' · ' + esc(p.address) : '') + '</span>' + mapLink(p) + '</div>' +
       ((r.host || r.note) ? '<p style="margin-top:8px">' + (r.host ? 'Opened by <b style="color:var(--text)">' + esc(r.host) + '</b>' : '') + (r.host && r.note ? ' · ' : '') + esc(r.note) + '</p>' : '') +
-      (r.filming ? '<p style="margin-top:8px"><span class="tag film" style="margin:0">📷 Dan is filming this run</span></p>' : '') + '</div>';
+      (r.filming ? '<p style="margin-top:8px"><span class="tag film" style="margin:0">📷 This run is getting filmed</span></p>' : '') + '</div>';
     html += '<div class="big"><div class="n' + (st.on ? ' on' : '') + '"><b>' + esc(st.big) + '</b><span>' + esc(st.on ? st.line : st.line + ' for ' + (GOALS.filter(function (g) { return g[0] === r.goal; })[0] || [0, r.goal + ' players'])[1]) + '</span></div>' +
       '<div class="bar' + (st.on ? ' on' : '') + '"><i style="width:' + st.pct + '%"></i></div>';
     if (r.players.length) {
@@ -413,11 +491,11 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
         '<button class="btn" id="in" type="button"' + (offline ? ' disabled' : '') + '>I\'m in</button><p class="err" id="jerr"></p></div>';
     }
     html += '<div class="share"><button class="btn ghost" id="sh" type="button">Share link</button><button class="btn ghost" id="cp" type="button">Copy for group chat</button></div>';
-    // film request
-    html += '<details class="box" id="film"><summary>📷 Ask Dan to film this run</summary><p>I\'m Dan from Full Circle Studios. I film pickup runs: photos, highlight reels, the full game. Tell me who\'s asking and I\'ll get back to you on Instagram.</p>' +
-      '<div class="row"><label>Your name<input id="fn" maxlength="24" value="' + esc(myName()) + '"></label><label>Instagram <small>(optional)</small><input id="fi" maxlength="31" placeholder="@yourhandle" autocapitalize="off" autocorrect="off"></label></div>' +
-      '<label>Anything I should know? <small>(optional)</small><input id="fx" maxlength="140" placeholder="e.g. it\'s a birthday run, we want highlights"></label>' +
-      '<button class="btn" id="fs" type="button"' + (offline ? ' disabled' : '') + '>Send request</button><p class="err" id="ferr"></p></details>';
+    // get it filmed: each button is a real link to the person's Instagram DMs (a real tap opens the app best);
+    // the tap also copies a ready message and quietly notes the ask on Dan's admin list
+    html += '<div class="box" id="film"><h3>📷 Want this run filmed?</h3><p>Photos, highlight reels, the full game. Tap one: your message gets copied and Instagram opens. Just paste and send.</p><div class="filmers">' +
+      FILMERS.map(function (f) { return '<a class="filmer" href="https://ig.me/m/' + f.ig + '" target="_blank" rel="noopener" data-f="' + f.id + '">Ask ' + esc(f.name) + ' to film<small>@' + esc(f.ig) + '</small></a>'; }).join('') +
+      '</div><div class="sent" id="fsent" hidden></div></div>';
     app.innerHTML = html;
     wireRun(r, p, me);
   }
@@ -475,17 +553,38 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       lines.push('', "Tap I'm in: " + runUrl(r));
       copy(lines.join('\n'), 'Copied. Paste it in the chat');
     };
-    var fs = document.getElementById('fs');
-    fs.onclick = function () {
-      var fe = document.getElementById('ferr'), name = document.getElementById('fn').value.trim(), ig = document.getElementById('fi').value.trim();
-      if (!name) { fe.textContent = 'Your name, so I know who asked.'; return; }
-      fs.disabled = true; fe.textContent = '';
-      post('/api/film', { runId: r.id, name: name, ig: ig, note: document.getElementById('fx').value }).then(function () {
-        ls('pk_name', myName() || name);
-        document.getElementById('film').innerHTML = '<summary>📷 Request sent ✓</summary><p class="ok">Got it. I\'ll see your request and reach out' + (ig ? ' on Instagram' : '') + '.</p><p>Faster? <a href="https://ig.me/m/kodak_dann" target="_blank" rel="noopener" style="color:var(--accent2);text-decoration:underline">DM @kodak_dann</a>.</p>';
-        document.getElementById('film').open = true;
-      }).catch(function (e) { fs.disabled = false; fe.textContent = e.message; });
-    };
+    app.querySelectorAll('.filmer').forEach(function (a) {
+      a.onclick = function () {               // no preventDefault: the link itself opens Instagram
+        var f = FILMERS.filter(function (x) { return x.id === a.dataset.f; })[0];
+        var text = filmMessage(f, r, p);
+        var ok = copyNow(text);
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).catch(function () {});
+        var me2 = myName();
+        post('/api/film', { runId: r.id, name: 'Asked ' + f.name, note: me2 ? 'from ' + me2 : '' }).catch(function () {});  // a note for Dan's list; never in the way
+        filmSent = { runId: r.id, f: f, text: text, ok: ok };
+        showSent();
+      };
+    });
+    if (filmSent && filmSent.runId === r.id) showSent();   // the page redraws every 20 s; keep the message box
+  }
+  function filmMessage(f, r, p) {
+    var what = r.title && r.title !== p.name ? 'the ' + r.title + (/\brun$/i.test(r.title) ? '' : ' run') + ' at ' + p.name : 'the run at ' + p.name;  // "Indoor run" isn't "Indoor run run"
+    return 'Yo ' + f.name + ', can you film ' + what + ' on ' + dayLong(r.date) + ' at ' + fmtTime(r.time) + '? 🏀\n' + runUrl(r);
+  }
+  function showSent() {
+    var box = document.getElementById('fsent'); if (!box || !filmSent) return;
+    var f = filmSent.f, text = filmSent.text, ok = filmSent.ok;
+    box.innerHTML = '<p class="' + (ok ? 'ok' : 'err') + '">' + (ok ? 'Message copied ✓ Paste it in ' + esc(f.name) + '\'s DMs and send.' : 'Copy this message, then paste it in ' + esc(f.name) + '\'s DMs:') + '</p>' +
+      '<div class="msg" id="fmsg">' + esc(text) + '</div>' +
+      '<div class="row"><button class="btn ghost" type="button" id="fcopy">Copy again</button><a class="btn ghost" href="https://ig.me/m/' + f.ig + '" target="_blank" rel="noopener">Open @' + esc(f.ig) + '</a></div>';
+    box.hidden = false;
+    document.getElementById('fcopy').onclick = function () { copy(text, 'Copied. Paste it in the DM'); };
+  }
+  function copyNow(text) {  // synchronous copy inside the tap (works in Safari and in Instagram's own browser)
+    var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+    document.body.appendChild(t); t.select(); try { t.setSelectionRange(0, text.length); } catch (e) {}
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    t.remove(); return ok;
   }
   function copy(text, msg) {
     function fallback() { var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); toast(msg); } catch (e) { toast('Copy failed'); } t.remove(); }
@@ -563,9 +662,14 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   function drawAdmin() {
     var a = adminState, pk = {}; a.parks.forEach(function (p) { pk[p.id] = p; });
     var html = '<a class="back" href="#/">← All runs</a><div class="head"><div class="eyebrow">Only you</div><h1>Admin</h1><p>Hide spam, remove names, mark runs you\'re filming, set weekly runs. <a href="#/admin" id="lo" style="color:var(--accent2);text-decoration:underline">Log out of admin</a></p></div>';
-    html += '<section class="sec"><h2>Film requests <small>' + a.film.length + '</small></h2><div class="adm">';
+    html += '<section class="sec"><h2>Film requests <small>' + a.film.length + '</small></h2><p class="muted" style="margin:-6px 0 12px;font-size:.88rem">Taps on Ask Dan / Ask Josh. The person sends the message in your Instagram DMs.</p><div class="adm">';
     if (!a.film.length) html += '<div class="empty">None yet.</div>';
     a.film.slice().reverse().forEach(function (f) {
+      var asked = /^Asked (\w+)$/.exec(f.name);   // since 12/7 a tap logs "Asked Dan" / "Asked Josh" (+ "from <name>" when the phone knows it)
+      if (asked) {
+        html += '<div class="it"><span><b>📷 ' + esc(asked[1]) + '</b> · ' + esc(f.park) + ', ' + esc(dayName(f.date)) + ' ' + esc(fmtTime(f.time)) + (f.note ? ' · <span class="muted">' + esc(f.note) + '</span>' : '') + '</span><span class="muted">' + esc(f.at.replace('T', ' ').slice(5, 16)) + '</span></div>';
+        return;
+      }
       html += '<div class="it"><span><b>' + esc(f.name) + '</b>' + (f.ig ? ' · <a style="color:var(--accent2)" href="https://instagram.com/' + encodeURIComponent(f.ig) + '" target="_blank" rel="noopener">@' + esc(f.ig) + '</a>' : '') + ' · ' + esc(f.park) + ', ' + esc(dayName(f.date)) + ' ' + esc(fmtTime(f.time)) + (f.note ? '<br><span class="muted">' + esc(f.note) + '</span>' : '') + '</span><span class="muted">' + esc(f.at.replace('T', ' ').slice(5, 16)) + '</span></div>';
     });
     html += '</div></section><section class="sec"><h2>Runs</h2><div class="adm">';
