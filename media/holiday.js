@@ -47,7 +47,12 @@
     '.fc-sale a .fc-flake{opacity:.9}',
     '@media (min-width:761px){.fc-sale a{font-size:14px;padding:9px 20px}}',
     '@media (max-width:359px){.fc-sale a{font-size:12px;padding:7px 12px;gap:6px}.fc-sale a .fc-flake{display:none}}',   // 320 px phones: the text ran out of the pill
-    '@media (prefers-reduced-motion:reduce){.fc-b,.fc-g{animation:none}}'
+    '@media (prefers-reduced-motion:reduce){.fc-b,.fc-g{animation:none}}',
+    // menu links land below the lights too (index.html: section scroll-margin uses --jump), and the logo (#top) goes to
+    // the very top of the page, above the sale banner (it used to stop at the hero = the banner half under the menu)
+    ':root{--jump:126px}',
+    '#top{scroll-margin-top:100vh}',
+    '.fc-sale a{transition:opacity .12s linear}'
   ].join('\n');
   var st = document.createElement('style'); st.id = 'fc-holiday-css'; st.textContent = css; document.head.appendChild(st);
 
@@ -152,6 +157,20 @@
     wrap.innerHTML = '<a href="/#pricing"><span class="fc-flake" aria-hidden="true">&#10052;</span>' +
       '<span><b>Holiday sale</b>: up to $100 off, ends Dec 27</span><span aria-hidden="true">&rarr;</span></a>';
     nav.parentNode.insertBefore(wrap, nav.nextSibling);
+    // the banner scrolls with the page: fade it out as it slides up under the top bar instead of showing through the
+    // menu links (Dan 12/7 screenshot), and make it untappable once faded
+    var a = wrap.firstChild, ticking = false;
+    function fade() {
+      ticking = false;
+      // full at rest (banner top 102 px), gone by the time it reaches the bulbs (bar bottom + 18 = 86 px)
+      var top = a.getBoundingClientRect().top, bar = nav.getBoundingClientRect().bottom + 18;
+      var o = Math.max(0, Math.min(1, (top - bar) / 14));
+      a.style.opacity = o; a.style.pointerEvents = o < 0.5 ? 'none' : '';
+      a.setAttribute('tabindex', o < 0.5 ? '-1' : '0');
+    }
+    addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(fade); } }, { passive: true });
+    addEventListener('resize', fade);
+    fade();
   }
 
   // ---------- snow ----------

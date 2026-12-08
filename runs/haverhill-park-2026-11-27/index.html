@@ -108,6 +108,12 @@ nav.open .nav-menu span::before{transform:rotate(45deg);background:var(--text)}n
 
 /* sections */
 section{padding:96px 0}
+/* menu links (Dan 12/7): a section's first line lands below the fixed top bar, never under it (Work, About and Book
+   start at their top edge, so they used to land hidden under the bar). --jump = where it lands; holiday.js makes it
+   lower while the lights hang under the bar. */
+:root{--jump:92px}
+section[id]{scroll-margin-top:max(0px,calc(var(--jump) - 96px))}
+section[id][style*="padding-top:0"]{scroll-margin-top:var(--jump)}
 .head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:40px;flex-wrap:wrap}
 .head h2{font-size:clamp(2rem,4.5vw,3.2rem);max-width:16ch}
 .head p{color:var(--muted);max-width:42ch}
@@ -506,6 +512,6 @@ body.has-tray{padding-bottom:96px}
 <script type="application/json" id="run">{"slug":"haverhill-park-2026-11-27","title":"Haverhill Park Run","dateLabel":"Fri, Nov 27, 2026","free":true}</script>
 <script src="../../work/gallery.js?v=20261206b" defer></script>
 <script src="../runs.js?v=20261206b" defer></script>
-<script src="../../media/holiday.js?v=1" defer></script>
+<script src="../../media/holiday.js?v=2" defer></script>
 </body>
 </html>
