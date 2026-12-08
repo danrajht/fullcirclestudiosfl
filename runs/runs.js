@@ -190,9 +190,12 @@
     var lbSave = lb && lb.querySelector('.lb-save'), cap = lb && lb.querySelector('figcaption');
     if (lbSave) wire(lbSave, 'Save photo');
     /* 12/6: a photo with more than one edit is one tile; the viewer shows buttons for its edits (p.v, main first).
-       Save saves the edit showing. When every photo has the same edits (Haverhill: Pop, Clean) the one picked carries on to the next photo. */
+       Save saves the edit showing. When every photo shares the same edits (Haverhill: Pop, Clean) the one picked carries on to the next photo.
+       12/8: a few Haverhill photos also have Dan's own Lightroom looks; a look picked there carries on to the next photo that has it, else that photo opens on its main edit. */
     var vers = lb && lb.querySelector('.lb-vers'), want = null, shown = null;
-    var same = data.length > 0 && data.every(function (p) { return p.v && p.v.map(function (q) { return q.k; }).join('|') === data[0].v.map(function (q) { return q.k; }).join('|'); });
+    function keys(p) { return p.v.map(function (q) { return q.k; }); }
+    var same = data.length > 0 && data.every(function (p) { return p.v; }) &&
+      keys(data[0]).filter(function (k) { return data.every(function (p) { return keys(p).indexOf(k) >= 0; }); }).length >= 2;
     function verOf(p) {
       if (!p.v) return null;
       if (same && want) for (var j = 0; j < p.v.length; j++) if (p.v[j].k === want) return p.v[j];
@@ -226,10 +229,18 @@
           vers.appendChild(bt);
         });
         vers.hidden = !p.v;
+        fitVers();
       }
       shown = p; info(q, x.i);
       if (had) { var on = vers.querySelector('[aria-pressed="true"]'); if (on) on.focus(); else if (lb.querySelector('.lb-x')) lb.querySelector('.lb-x').focus(); }
     }
+    /* 12/8: 5-6 edit buttons wrap to a 2nd row on a phone; the photo gives up that row's height so a tall crop is not pushed off the top */
+    function fitVers() {
+      if (!vers || !lb) return;
+      var one = vers.firstChild, extra = !vers.hidden && one ? Math.max(0, vers.offsetHeight - one.offsetHeight) : 0;
+      lb.style.setProperty('--lb-extra', extra + 'px');
+    }
+    window.addEventListener('resize', fitVers);
     document.addEventListener('lb:show', function (e) { if (e.detail) onShow(e.detail.b); });
     if (cur) onShow(cur);                                       /* opened from a shared #p= link before this ran */
   }
