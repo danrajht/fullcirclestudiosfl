@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /g/
+Disallow: /launch-demo.html
+
+Sitemap: https://fullcirclestudiosfl.com/sitemap.xml
