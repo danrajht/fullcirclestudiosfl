@@ -223,11 +223,26 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
   if (!/^[A-Za-z0-9_\-]{22,64}$/.test(code)) { state('This page needs your link', 'Open the link Dan texted you (it ends with a long code).', true); return; }
 
   function money(n) { return '$' + n; }
-  function total(p) {
-    var pr = G.prices || {}, ph = pr.photo || 5, ed = pr.edit || 10, b = pr.bundle || {}, bn = b.n || 0, bp = b.price || 0;
-    var np = p.filter(function (x) { return x.kind === 'photo'; }).length, ne = p.length - np;
-    return np * ph + (bn > 1 && bp ? Math.floor(ne / bn) * bp + (ne % bn) * ed : ne * ed);
+  /* prices (Dan 12/11): $5 for any extra photo or signature edit, any 6 for $20 (12 for $40), mixed any way, and the ones
+     left over never cost more than a pack (4 or 5 = $20). The same sum as the server's pack_total: the server's total is what counts. */
+  function pack() { var k = G.prices.pack; return k && k.n > 1 && k.price > 0 ? k : null; }
+  function sum(a) { return a.reduce(function (s, x) { return s + x; }, 0); }
+  function chunks(units) {
+    var u = units.slice().sort(function (a, b) { return b - a; }), k = pack(), out = [];
+    if (!k) return [u];
+    for (var i = 0; i < u.length; i += k.n) out.push(u.slice(i, i + k.n));
+    return out;
   }
+  function packTotal(units) { var k = pack(); return k ? sum(chunks(units).map(function (c) { return Math.min(sum(c), k.price); })) : sum(units); }
+  function spare(units) {                                  /* 4 or 5 extras already cost a whole pack: how many more they get for the same price */
+    var k = pack(), c = chunks(units), last = c[c.length - 1] || [];
+    return k && units.length && last.length < k.n && sum(last) >= k.price ? k.n - last.length : 0;
+  }
+  function deal() { var k = pack(); return k ? k.n + ' for ' + money(k.price) : ''; }
+  function units(p) { return p.map(function (x) { return x.kind === 'photo' ? G.prices.photo : G.prices.edit; }); }
+  function overUnits(x) { var a = []; for (var i = 0; i < x; i++) a.push(C.over); return a; }
+  function total(p) { return packTotal(units(p)); }
+  function moreWords(s, verb) { return s ? 'You can ' + verb + ' ' + s + ' more for the same price. ' : ''; }
   function styleName(id) { for (var i = 0; i < G.styles.length; i++) if (G.styles[i].id === id) return G.styles[i].name; return id; }
   function save() { try { localStorage.setItem(C ? KEY + '-picks' : KEY, JSON.stringify(C ? { p: idsOf(cart), s: sent } : cart)); } catch (e) {} }
   function load() {
@@ -301,7 +316,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     if (!on && C.n && C.over == null && cart.length >= C.n) return toast('Your package has ' + photos(C.n) + '. Take one off to swap it, or text Dan to add more.');
     if (!on && cart.length >= MAX) return toast('That’s ' + MAX + ', the most you can send at once. Text Dan if you need more.');
     toggle(id, 'photo');
-    if (!on && C.n && cart.length === C.n) toast('That’s all ' + C.n + ' in your package.' + (C.over ? ' Any more are ' + money(C.over) + ' each.' : ' You can still swap.'));
+    if (!on && C.n && cart.length === C.n) toast('That’s all ' + C.n + ' in your package.' + (C.over ? ' Any more are ' + money(C.over) + ' each' + (deal() ? ', or ' + deal() : '') + '.' : ' You can still swap.'));
   }
   function mates(item) { return item.b && moments[item.b] ? moments[item.b] : [item]; }
   function shown() {
@@ -343,7 +358,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     });
     drawTabs();
     $('cart').hidden = !n || isSent();
-    $('cartText').textContent = (C.n ? '♥ ' + n + ' of ' + C.n : '♥ ' + n + ' picked') + (x && C.over ? ' · +' + money(x * C.over) : '');
+    $('cartText').textContent = (C.n ? '♥ ' + n + ' of ' + C.n : '♥ ' + n + ' picked') + (x && C.over ? ' · +' + money(packTotal(overUnits(x))) : '');
     $('ch-sent').hidden = !sent;
     if (sent) {
       var ok = isSent();
@@ -375,8 +390,8 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
       c.appendChild(im); c.appendChild(b); g.appendChild(c);
     });
     box.appendChild(g);
-    t.textContent = x && C.over ? photos(x) + ' extra: ' + money(x * C.over) : '';
-    t.appendChild(el('small', '', x && C.over ? (G.pay || 'Dan will text you how to pay.') : C.n && n < C.n ? 'You can still pick ' + (C.n - n) + ' more, or send these now.' : ''));
+    t.textContent = x && C.over ? photos(x) + ' extra: ' + money(packTotal(overUnits(x))) : '';
+    t.appendChild(el('small', '', x && C.over ? moreWords(spare(overUnits(x)), 'pick') + (G.pay || 'Dan will text you how to pay.') : C.n && n < C.n ? 'You can still pick ' + (C.n - n) + ' more, or send these now.' : ''));
     $('rv-msg').textContent = ''; $('rv-msg').className = 'msg';
   }
   function startChoose() {
@@ -384,7 +399,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     G.extras.forEach(function (x) { byId[x.id] = x; if (x.b) (moments[x.b] = moments[x.b] || []).push(x); });
     Object.keys(moments).forEach(function (m) { if (moments[m].length < 2) delete moments[m]; else if (!moments[m].some(function (x) { return x.c; })) moments[m][0].c = 1; });
     if (!Object.keys(moments).length) tab = 'all';
-    $('ch-hint').textContent = 'Tap the ♥ on the ones you want edited, then send them to Dan.' + (C.n ? ' Your package has ' + photos(C.n) + (C.over ? ', and extra ones are ' + money(C.over) + ' each.' : '.') : '') + ' These are quick previews: your edited photos come without the watermark.';
+    $('ch-hint').textContent = 'Tap the ♥ on the ones you want edited, then send them to Dan.' + (C.n ? ' Your package has ' + photos(C.n) + (C.over ? ', and extra ones are ' + money(C.over) + ' each' + (deal() ? ' (' + deal() + ')' : '') + '.' : '.') : '') + ' These are quick previews: your edited photos come without the watermark.';
     $('rv-note').placeholder = 'Like: make photo 12 black and white';
     $('choose').hidden = false;
     load(); drawChoose(); paint();
@@ -469,7 +484,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
   /* ---------- style picker ---------- */
   function pickStyle(item) {
     styleFor = item;
-    $('sp-sub').textContent = label(item) + ': ' + money(G.prices.edit) + ' each, any ' + G.prices.bundle.n + ' signature edits for ' + money(G.prices.bundle.price) + '. Tap a style again to remove it.';
+    $('sp-sub').textContent = label(item) + ': ' + money(G.prices.edit) + ' each' + (deal() ? ', or any ' + deal() + ', mixed with extra photos' : '') + '. Tap a style again to remove it.';
     var box = $('sp-list'); box.textContent = '';
     G.styles.forEach(function (s) {
       var b = el('button', 'style' + (has(item.id, 'edit').some(function (p) { return p.style === s.id; }) ? ' sel' : '')); b.type = 'button';
@@ -496,12 +511,11 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
       x.addEventListener('click', function () { cart.splice(k, 1); save(); paint(); if (cart.length) review(); else $('review').hidden = true; });
       line.appendChild(x); box.appendChild(line);
     });
-    var ne = cart.filter(function (p) { return p.kind === 'edit'; }).length;
-    var t = $('rv-total'); t.textContent = 'Total: ' + money(total(cart));
-    t.appendChild(el('small', '', (ne >= G.prices.bundle.n ? 'Includes ' + G.prices.bundle.n + ' signature edits for ' + money(G.prices.bundle.price) + '. ' : '') + (G.pay || 'Dan will text you how to pay.')));
+    var u = units(cart), t = $('rv-total'); t.textContent = 'Total: ' + money(total(cart));
+    t.appendChild(el('small', '', (total(cart) < sum(u) ? 'With the ' + deal() + ' deal. ' : '') + moreWords(spare(u), 'add') + (G.pay || 'Dan will text you how to pay.')));
     $('rv-msg').textContent = ''; $('rv-msg').className = 'msg';
   }
-  $('cartOpen').addEventListener('click', function () { review(); $('review').hidden = false; $('rv-send').focus({ preventScroll: true }); if (C) $('review').firstElementChild.scrollTop = 0; });
+  $('cartOpen').addEventListener('click', function () { $('toast').hidden = true; review(); $('review').hidden = false; $('rv-send').focus({ preventScroll: true }); if (C) $('review').firstElementChild.scrollTop = 0; });
   $('rv-close').addEventListener('click', function () { $('review').hidden = true; });
   $('review').addEventListener('click', function (e) { if (e.target === $('review')) $('review').hidden = true; });
   $('rv-send').addEventListener('click', function () {
@@ -534,7 +548,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
       if (res.s !== 200) return state(res.s === 410 ? 'This gallery has expired' : res.s === 429 ? 'Too many tries' : 'This link isn’t right',
                                      res.d.error || 'Check the link Dan sent you.', true);
       G = res.d; G.finals = G.finals || []; G.extras = G.extras || []; G.styles = G.styles || [];
-      G.prices = G.prices || { photo: 5, edit: 10, bundle: { n: 3, price: 20 } };
+      G.prices = G.prices || { photo: 5, edit: 5, pack: { n: 6, price: 20 } };
       $('state').hidden = true;
       document.title = (G.client ? G.client + '’s photos' : 'Your photos') + ' | Full Circle Studios';
       $('title').textContent = G.title || 'Your photos'; $('sub').textContent = G.sub || ''; $('note').textContent = G.note || '';
@@ -550,8 +564,11 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
       if (G.choose && G.extras.length) return startChoose();
       if (G.extras.length || G.styles.length) {
         var pr = $('prices'), P = G.prices;
-        [[money(P.photo), 'extra photo, edited in your look'], [money(P.edit), 'signature edit (any style below)'], [P.bundle.n + ' for ' + money(P.bundle.price), 'any ' + P.bundle.n + ' signature edits']]
+        (P.photo === P.edit ? [[money(P.photo), 'each extra photo or signature edit']]
+          : [[money(P.photo), 'extra photo, edited in your look'], [money(P.edit), 'signature edit (any style below)']])
+          .concat(pack() ? [[deal(), 'any ' + pack().n + ', mixed any way (' + 2 * pack().n + ' for ' + money(2 * pack().price) + ')']] : [])
           .forEach(function (x) { var c = el('div', 'price'); c.appendChild(el('b', '', x[0])); c.appendChild(el('span', '', x[1])); pr.appendChild(c); });
+        if (pr.children.length < 3) { pr.style.gridTemplateColumns = 'repeat(' + pr.children.length + ',minmax(0,1fr))'; pr.style.maxWidth = pr.children.length * 215 + 'px'; }
         G.styles.forEach(function (s) {
           var c = el('div', 'style'), im = el('img'); im.loading = 'lazy'; im.alt = s.name + ' example'; im.src = pic('s', s.id); c.appendChild(im);
           var d = el('div'); d.appendChild(el('b', '', s.name)); d.appendChild(el('small', '', s.about || '')); c.appendChild(d); $('styles').appendChild(c);
