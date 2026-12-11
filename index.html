@@ -323,6 +323,55 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <!-- NAV_JS (same as tools/build.mjs NAV_JS): phone Menu button opens/closes the link list -->
 <script>(function(){var n=document.currentScript.parentNode,b=n.querySelector('.nav-menu');if(!b)return;function set(o){n.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false');b.setAttribute('aria-label',o?'Close menu':'Open menu')}b.addEventListener('click',function(e){e.stopPropagation();set(!n.classList.contains('open'))});n.querySelector('ul').addEventListener('click',function(e){if(e.target.closest('a'))set(false)});document.addEventListener('click',function(e){if(!n.contains(e.target))set(false)});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&n.classList.contains('open')){set(false);b.focus()}})})();</script>
 </nav>
+<!-- menu jumps (Dan 12/11): on a fresh load the first Book tap stopped at "Kind words". Things that arrive after the page
+     shows (the Kind words reviews from the Google Sheet, right above Book; the fonts; the holiday banner) push the section
+     down while the page is still sliding to it, or after it stopped (iPhone Safari never corrects that by itself). While a
+     jump is on, this keeps its section where the jump puts it whenever the page above it changes size. The visitor's own
+     scroll, tap or key ends it (and 30 s). Also for a page opened at /#book (the Book link on every other page). -->
+<script>(function(){
+  if (!window.ResizeObserver || !window.addEventListener) return;
+  var de = document.documentElement, j = null;
+  function goal(el){
+    var m = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    return Math.max(0, Math.min(Math.round(el.getBoundingClientRect().top + pageYOffset - m), de.scrollHeight - innerHeight));
+  }
+  function aim(el){ j = { el: el, g: goal(el), rest: false, t: Date.now() }; }
+  function stop(){ j = null; }
+  function check(){
+    if (!j) return;
+    if (Date.now() - j.t > 30000 || !j.el.isConnected) return stop();
+    var g = goal(j.el), y = pageYOffset;
+    if (Math.abs(g - j.g) <= 1) {                       /* the section hasn't moved */
+      if (Math.abs(y - g) <= 2) j.rest = true;           /* arrived */
+      else if (j.rest) stop();                           /* the page left it without a layout change = the visitor scrolled */
+      return;
+    }
+    j.g = g;                                             /* something above it grew or shrank: follow the section */
+    if (j.rest) { var s = de.style.scrollBehavior; de.style.scrollBehavior = 'auto'; scrollTo(0, g); de.style.scrollBehavior = s; }   /* already there: stay on it, no slide */
+    else scrollTo(0, g);                                 /* still sliding: slide on to its new place */
+  }
+  function target(a){
+    if (!a || !a.hash || a.origin !== location.origin || a.pathname !== location.pathname || a.search !== location.search) return null;
+    try { return document.getElementById(decodeURIComponent(a.hash.slice(1))); } catch (x) { return null; }
+  }
+  document.addEventListener('click', function(e){
+    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    var el = target(e.target.closest && e.target.closest('a[href*="#"]'));
+    if (el) aim(el);
+  });
+  ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(function(ev){ addEventListener(ev, stop, { capture: true, passive: true }); });
+  addEventListener('scroll', check, { passive: true });
+  addEventListener('resize', check);
+  addEventListener('load', check);
+  new ResizeObserver(check).observe(document.body);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(check);
+  document.addEventListener('DOMContentLoaded', function(){            /* opened at /#book etc.: the browser jumps there itself */
+    var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    var how = nav ? nav.type : (performance.navigation && performance.navigation.type === 0 ? 'navigate' : '');
+    var el = how === 'navigate' && location.hash.length > 1 && target(location);
+    if (el && !j) aim(el);
+  });
+})();</script>
 
 <header class="hero" id="top">
   <div class="hero-media">
