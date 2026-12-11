@@ -292,6 +292,20 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);color:va
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
 textarea{min-height:110px;resize:vertical}
 @media (max-width:640px){form{grid-template-columns:1fr;padding:20px}}
+/* 12/8 booking form -> Dan (studio server on Ginska); thank-you panel; Instagram fallback */
+#bookform[hidden],#booked[hidden]{display:none}
+.hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
+.book-send{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.book-send .btn[disabled]{opacity:.6;cursor:default}
+#bookmsg{font-size:.92rem;color:var(--muted)}
+#bookmsg.bad{color:var(--accent2)}
+#bookmsg a{color:var(--accent2);text-decoration:underline;text-underline-offset:3px}
+.booked{background:var(--card);border:1px solid var(--accent2);border-radius:20px;padding:28px;outline:0}
+.booked h3{font-family:"Archivo Black",Inter,sans-serif;font-size:1.5rem;line-height:1.15;margin:0 0 10px}
+.booked p{color:var(--text);opacity:.88;margin:0 0 12px;max-width:56ch}
+.booked .btn{margin:6px 0 4px}
+.booked .again{background:none;border:0;padding:6px 0;color:var(--muted);font:inherit;font-size:.9rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:block;margin-top:10px}
+@media (max-width:640px){.booked{padding:22px}.booked h3{font-size:1.3rem}}
 
 footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted);font-size:.88rem}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px 28px;flex-wrap:wrap}
@@ -418,15 +432,24 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 
 <section id="book" style="padding-top:0"><div class="wrap">
   <div class="head"><h2>Book a session</h2><p>Tell me what you're planning. I'll reply within a day with dates and a quote.</p></div>
-  <!-- FORM (live 11/22): no email service yet (would put Dan's email on a 3rd-party service: needs his OK). On send it builds the request text, copies it, and opens an Instagram DM to @kodak_dann. -->
-  <form id="bookform">
-    <label>Name<input name="name" required autocomplete="name"></label>
-    <label>Phone or email<input name="contact" required></label>
+  <!-- FORM (12/8): sends to Dan's own studio server (Ginska, studio.tail13bfae.ts.net): it reaches him as an email + an Ultron card + a phone alert.
+       No email address in this page. If the server can't be reached, one tap copies the request and opens an Instagram DM to @kodak_dann (the 11/22 way). -->
+  <form id="bookform" novalidate>
+    <label>Name<input name="name" required autocomplete="name" maxlength="60"></label>
+    <label>Phone or email<input name="contact" required autocomplete="email" maxlength="120"></label>
     <label>What's the shoot?<select name="type"><option>Sports / game</option><option>Family / holiday</option><option>Elopement / celebration</option><option>Event</option><option>Content</option><option>Cameraman Dan (hourly)</option><option>Passport / ID photo</option><option>Headshots</option><option>Something else</option></select></label>
     <label>Date (if you know it)<input name="date" type="date"></label>
-    <label class="full">Details<textarea name="details" placeholder="Where, how many people, anything special..."></textarea></label>
-    <div class="full"><button class="btn" type="submit">Send request →</button> <span id="sent" hidden style="margin-left:12px;color:var(--accent2)">Copied! Paste it in the Instagram chat that just opened.</span></div>
+    <label class="full">Details<textarea name="details" maxlength="1000" placeholder="Where, how many people, anything special..."></textarea></label>
+    <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+    <div class="full book-send"><button class="btn" type="submit" id="booksend">Send request →</button> <span id="bookmsg" role="status" aria-live="polite"></span></div>
   </form>
+  <div id="booked" class="booked" hidden tabindex="-1">
+    <h3 id="bookedhead">Got it! Your request is in.</h3>
+    <p id="bookedtext">I'll reply within a day with dates and a quote.</p>
+    <p>Want a faster answer? DM me on Instagram.</p>
+    <a class="btn ghost" href="https://ig.me/m/kodak_dann" target="_blank" rel="noopener">DM @kodak_dann →</a>
+    <button type="button" class="again" id="bookagain">Send another request</button>
+  </div>
 </div></section>
 
 <footer><div class="wrap">
@@ -436,18 +459,74 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 
 <script src="work/reviews.js" defer></script>
 <script>
-/* booking form -> Instagram DM (copies the request first) */
-document.getElementById('bookform').addEventListener('submit', function(e){
-  e.preventDefault(); var f = this, g = function(n){ return (f.elements[n].value || '').trim(); };
-  var msg = 'Booking request (fullcirclestudiosfl.com)\nName: ' + g('name') + '\nContact: ' + g('contact') + '\nShoot: ' + g('type') +
-            (g('date') ? '\nDate: ' + g('date') : '') + (g('details') ? '\nDetails: ' + g('details') : '');
-  /* copy synchronously (still inside the tap) so phones don't block the new tab */
-  var ta = document.createElement('textarea'); ta.value = msg; ta.setAttribute('readonly',''); ta.style.cssText = 'position:fixed;opacity:0;top:0';
-  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, msg.length);
-  try { document.execCommand('copy'); } catch(err) {} document.body.removeChild(ta);
-  document.getElementById('sent').hidden = false;
-  window.open('https://ig.me/m/kodak_dann', '_blank', 'noopener');
-});
+/* booking form (12/8) -> Dan's studio server (email + Ultron card + phone alert); Instagram DM if it can't be reached */
+(function(){
+  var f = document.getElementById('bookform'), btn = document.getElementById('booksend'), msg = document.getElementById('bookmsg');
+  var done = document.getElementById('booked'), t0 = Date.now(), busy = false;
+  var STUDIO = 'https://studio.tail13bfae.ts.net';
+  var q = new URLSearchParams(location.search).get('studio');
+  if (q && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^http:\/\/127\.0\.0\.1:\d+$/.test(q)) STUDIO = q;   /* local tests only */
+  var g = function(n){ return (f.elements[n].value || '').trim(); };
+  var today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+  f.elements.date.min = today.toISOString().slice(0, 10);
+  function say(t, bad, html){ msg.className = bad ? 'bad' : ''; if (html) { msg.textContent = ''; msg.appendChild(html); } else msg.textContent = t || ''; }
+  function text(){
+    return 'Booking request (fullcirclestudiosfl.com)\nName: ' + g('name') + '\nContact: ' + g('contact') + '\nShoot: ' + g('type') +
+           (g('date') ? '\nDate: ' + g('date') : '') + (g('details') ? '\nDetails: ' + g('details') : '');
+  }
+  function toInstagram(){   /* the 11/22 way: copy synchronously (still inside the tap) so phones don't block the new tab */
+    var m = text(), ta = document.createElement('textarea'); ta.value = m; ta.setAttribute('readonly',''); ta.style.cssText = 'position:fixed;opacity:0;top:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, m.length);
+    try { document.execCommand('copy'); } catch(err) {} document.body.removeChild(ta);
+    window.open('https://ig.me/m/kodak_dann', '_blank', 'noopener');
+    say('Copied! Paste it in the Instagram chat that just opened.');
+  }
+  function fallback(why){
+    var s = document.createElement('span');
+    s.appendChild(document.createTextNode(why + ' '));
+    var a = document.createElement('a'); a.href = 'https://ig.me/m/kodak_dann'; a.textContent = 'Tap here to send it on Instagram instead';
+    a.addEventListener('click', function(e){ e.preventDefault(); toInstagram(); });
+    s.appendChild(a); s.appendChild(document.createTextNode(' (it copies your request for you).'));
+    say('', true, s);
+  }
+  function check(){
+    if (!g('name')) return ['name', 'Add your name.'];
+    var c = g('contact'), digits = c.replace(/\D/g, '');
+    if (!c) return ['contact', 'Add a phone number or an email so I can reply.'];
+    if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(c) && !(/^[0-9 ()+.\-]+$/.test(c) && digits.length >= 10 && digits.length <= 15))
+      return ['contact', 'That phone or email looks off. Phone with area code, or a full email.'];
+    if (/https?:|www\./i.test(g('details'))) return ['details', 'No links, please. Just tell me about the shoot.'];
+    return null;
+  }
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (busy) return;
+    var bad = check();
+    if (bad) { say(bad[1], true); f.elements[bad[0]].focus(); return; }
+    busy = true; btn.disabled = true; btn.textContent = 'Sending…'; say('');
+    var body = { name: g('name'), contact: g('contact'), type: g('type'), date: g('date'), details: g('details'), website: f.elements.website.value, ms: Date.now() - t0 };
+    var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function(){ if (ctl) ctl.abort(); }, 15000);
+    fetch(STUDIO + '/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { s: r.status, d: d }; }); })
+      .then(function(res){
+        if (res.s === 200 && res.d.ok) {
+          var first = g('name').split(/\s+/)[0];
+          document.getElementById('bookedhead').textContent = 'Got it' + (first && first.length <= 20 ? ', ' + first : '') + '! Your request is in.';
+          document.getElementById('bookedtext').textContent = "I'll reply within a day with dates and a quote" +
+            (/@/.test(g('contact')) ? ' (check your email, and your spam folder just in case).' : ' by text.');
+          f.hidden = true; done.hidden = false; f.reset(); say('');
+          done.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          try { done.focus({ preventScroll: true }); } catch (x) {}
+        } else if (res.s >= 500 || res.s === 429 && !res.d.error) {
+          fallback(res.d.error || "Couldn't send it from here right now.");
+        } else {
+          say(res.d.error || 'Something looks off. Check the form and try again.', true);
+        }
+      }, function(){ fallback("Couldn't reach me from here (your connection or my server)."); })
+      .then(function(){ clearTimeout(timer); busy = false; btn.disabled = false; btn.textContent = 'Send request →'; });
+  });
+  document.getElementById('bookagain').addEventListener('click', function(){ done.hidden = true; f.hidden = false; t0 = Date.now(); f.elements.name.focus(); });
+})();
 (function(){
   var t = new URLSearchParams(location.search).get('theme');
   if (t) document.documentElement.setAttribute('data-theme', t);

@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060c">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Your photos | Full Circle Studios</title>
+<link rel="icon" href="../media/icon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../media/icon-180.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Private client gallery (12/8). This page holds NO client data: everything comes from Dan's studio server on Ginska,
+     found by the long code after # in the link Dan texts (the part after # never leaves the phone except to that server). -->
+<style>
+:root{--bg:#04060c;--bg2:#08101f;--card:#0c1630;--line:#1a2950;--text:#edf1fa;--muted:#8d9bbb;--accent:#2d6bff;--accent2:#a9bde6;--on-accent:#fff;--ok:#4cc38a;--warn:#ffb347}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+a{color:var(--accent2)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+nav{position:fixed;top:0;left:0;right:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-family:"Archivo Black",Inter,sans-serif;font-size:1rem;letter-spacing:.04em}
+.ring{width:34px;height:34px;border-radius:50%}
+.pill{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap}
+main.wrap{padding-top:84px}
+h1{font-family:"Archivo Black",Inter,sans-serif;font-size:clamp(1.9rem,6vw,3.2rem);line-height:1.05;margin:34px 0 8px;text-transform:uppercase}
+h2{font-family:"Archivo Black",Inter,sans-serif;font-size:clamp(1.3rem,4vw,1.9rem);margin:44px 0 6px;text-transform:uppercase}
+h3{font-size:1.05rem;margin:28px 0 10px}
+.sub{color:var(--accent2);font-weight:600;margin:0}
+.note{color:var(--text);opacity:.88;max-width:62ch;margin:12px 0 4px}
+.until{color:var(--muted);font-size:.9rem;margin:6px 0 0}
+.hint{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+.state{margin:80px auto;max-width:520px;text-align:center;color:var(--muted)}
+.state h1{color:var(--text);font-size:1.6rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;padding:12px 20px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;min-height:46px}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.on{background:var(--ok);color:#06140c}
+.btn[disabled]{opacity:.6;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.tile{position:relative;display:block;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--card);border:0;padding:0;cursor:pointer}
+.grid.wide .tile{aspect-ratio:3/4}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.grid.wide .tile img{object-position:50% 0}
+.tile .tag{position:absolute;left:6px;bottom:6px;font-size:.72rem;font-weight:700;background:rgba(0,0,0,.62);color:#fff;padding:3px 8px;border-radius:999px}
+.tile .pick{position:absolute;right:6px;top:6px;font-size:.75rem;font-weight:700;background:var(--ok);color:#06140c;padding:3px 9px;border-radius:999px}
+.tile:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 6px;max-width:640px}
+.price{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.price b{display:block;font-size:1.2rem}
+.price span{color:var(--muted);font-size:.8rem;line-height:1.3;display:block}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.style{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;color:var(--text);font:inherit;padding:0}
+.style img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.style div{padding:8px 10px}
+.style b{display:block;font-size:.95rem}
+.style small{color:var(--muted);font-size:.8rem;line-height:1.3;display:block}
+button.style{cursor:pointer}
+button.style.sel{outline:3px solid var(--ok);outline-offset:-3px}
+.cart{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--accent);border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:calc(100% - 24px)}
+.cart span{font-weight:600;white-space:nowrap}
+.lb{position:fixed;inset:0;z-index:1000;background:#02030a;display:flex;flex-direction:column}
+.lb-top{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));color:var(--muted);font-size:.9rem}
+.lb-x{background:none;border:1px solid var(--line);color:var(--text);border-radius:999px;width:44px;height:44px;font-size:1.3rem;cursor:pointer}
+.lb-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:auto}
+.lb-stage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.lb-stage.tall{align-items:flex-start}
+.lb-stage.tall img{max-height:none;width:min(100%,640px)}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.5);color:#fff;border:0;width:46px;height:64px;font-size:1.6rem;cursor:pointer;border-radius:10px}
+.lb-prev{left:6px}.lb-next{right:6px}
+.lb-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.sheet{position:fixed;inset:0;z-index:1010;background:rgba(2,3,8,.8);display:flex;align-items:flex-end;justify-content:center}
+.sheet .box{background:var(--bg2);border:1px solid var(--line);border-radius:20px 20px 0 0;width:min(720px,100%);max-height:88vh;overflow:auto;padding:20px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+@media (min-width:760px){.sheet{align-items:center}.sheet .box{border-radius:20px}}
+.sheet h2{margin:0 0 10px;font-size:1.3rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.line{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.line img{width:52px;height:52px;object-fit:cover;border-radius:8px}
+.line .what{flex:1;font-size:.95rem}
+.line .what small{display:block;color:var(--muted)}
+.line button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;width:36px;height:36px;cursor:pointer}
+label{display:block;font-size:.85rem;color:var(--muted);margin-top:14px}
+textarea,input{width:100%;margin-top:6px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px;font:inherit;font-size:16px}
+textarea{min-height:80px;resize:vertical}
+.total{font-size:1.2rem;font-weight:700;margin-top:14px}
+.total small{display:block;font-size:.85rem;font-weight:500;color:var(--muted)}
+.msg{min-height:22px;margin-top:10px;color:var(--muted)}
+.msg.bad{color:var(--warn)}
+.done{background:var(--card);border:1px solid var(--ok);border-radius:18px;padding:22px;margin-top:20px}
+.done h3{margin:0 0 8px;font-family:"Archivo Black",Inter,sans-serif;font-size:1.3rem}
+/* pick the ones you want edited (12/9) */
+button{touch-action:manipulation}
+.cart{width:max-content}.cart .btn{white-space:nowrap}
+.grid.choose{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media (min-width:700px){.grid.choose{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}}
+.cell{position:relative}
+.cell .tile{width:100%}
+.cell.on .tile{outline:3px solid var(--ok);outline-offset:-3px}
+.heart{position:absolute;right:0;bottom:0;width:48px;height:48px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.heart i{font-style:normal;font-size:1.25rem;line-height:1;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.58);color:#fff}
+.heart[aria-pressed=true] i{background:var(--ok);color:#06140c}
+.heart:focus-visible{outline:3px solid var(--accent2);outline-offset:-4px;border-radius:50%}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+.tabs button{background:var(--card);border:1px solid var(--line);color:var(--text);font:inherit;font-size:.92rem;font-weight:600;border-radius:999px;padding:9px 15px;min-height:44px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+@media (max-width:480px){.tabs{gap:6px}.tabs button{font-size:.86rem;padding:9px 11px}}
+#review .row{position:sticky;bottom:-20px;background:var(--bg2);margin-top:8px;padding:10px 0 14px}
+#review .row .btn{padding:12px 16px}
+.empty{color:var(--muted);padding:26px 0}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:34vh;overflow:auto;padding:5px 5px 5px 0;-webkit-overflow-scrolling:touch}
+.mini{position:relative}
+.mini img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.mini button{position:absolute;right:-4px;top:-4px;width:40px;height:40px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mini button i{font-style:normal;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:1020;background:var(--text);color:#06101f;font-weight:600;border-radius:14px;padding:11px 16px;width:max-content;max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;color:var(--muted);font-size:.88rem}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a href="../" class="logo"><img class="ring" src="../media/fc-badge.png" alt="" width="34" height="34">FULL CIRCLE STUDIOS</a>
+  <span class="pill">Private gallery</span>
+</div></nav>
+<main class="wrap">
+  <div id="state" class="state" role="status"><p>Opening your gallery…</p></div>
+  <section id="intro" hidden>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+    <p class="note" id="note"></p>
+    <p class="until" id="until"></p>
+  </section>
+  <section id="mine" hidden>
+    <h2>Your photos</h2>
+    <p class="hint">Full quality, no watermark. Tap a photo, then <b>Save photo</b>.</p>
+    <div class="grid" id="g-photos"></div>
+    <h3 id="h-collages">Collages</h3>
+    <div class="grid wide" id="g-collages"></div>
+    <h3 id="h-edits">Your signature edits</h3>
+    <div class="grid" id="g-edits"></div>
+  </section>
+  <section id="choose" hidden>
+    <h2>Pick your photos</h2>
+    <p class="hint" id="ch-hint"></p>
+    <div id="ch-sent" class="done" hidden tabindex="-1"><h3 id="ch-sent-h"></h3><p id="ch-sent-p"></p></div>
+    <div class="tabs" role="group" aria-label="Which photos to show" id="ch-tabs"></div>
+    <p class="hint" id="ch-tip"></p>
+    <div class="grid choose" id="g-choose"></div>
+    <p class="empty" id="ch-empty" hidden>No picks yet. Tap the ♥ on a photo and it shows up here.</p>
+  </section>
+  <section id="more" hidden>
+    <h2>Want more?</h2>
+    <p class="hint">Pick extra photos from your game, or turn any photo into a signature edit. Send your picks to Dan, he texts you how to pay, then he makes them.</p>
+    <div class="prices" id="prices"></div>
+    <h3>Signature edit styles</h3>
+    <div class="styles" id="styles"></div>
+    <h3>More from your game</h3>
+    <p class="hint">Previews (watermarked, quick colour fix). Tap one to add it.</p>
+    <div class="grid" id="g-extras"></div>
+    <div id="sent" class="done" hidden tabindex="-1">
+      <h3>Sent! Dan has your picks.</h3>
+      <p id="sentText"></p>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">This page is private: only people with your link can open it. © 2026 Full Circle Studios · <a href="../">fullcirclestudiosfl.com</a> · <a href="https://ig.me/m/kodak_dann" target="_blank" rel="noopener">DM @kodak_dann</a></div></footer>
+
+<div class="cart" id="cart" hidden><span id="cartText"></span><button class="btn" id="cartOpen" type="button">Review + send</button></div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lb-top"><span id="lbCap"></span><button class="lb-x" id="lbClose" type="button" aria-label="Close">✕</button></div>
+  <div class="lb-stage" id="lbStage"><img id="lbImg" alt=""><button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="Previous photo">‹</button><button class="lb-nav lb-next" id="lbNext" type="button" aria-label="Next photo">›</button></div>
+  <div class="lb-actions" id="lbActions"></div>
+</div>
+
+<div class="sheet" id="stylePick" hidden role="dialog" aria-modal="true" aria-labelledby="sp-h"><div class="box">
+  <h2 id="sp-h">Pick a style</h2>
+  <p class="hint" id="sp-sub"></p>
+  <div class="styles" id="sp-list"></div>
+  <div class="row"><button class="btn ghost" type="button" id="sp-cancel">Cancel</button></div>
+</div></div>
+
+<div class="sheet" id="review" hidden role="dialog" aria-modal="true" aria-labelledby="rv-h"><div class="box">
+  <h2 id="rv-h">Your picks</h2>
+  <div id="rv-list"></div>
+  <div class="total" id="rv-total"></div>
+  <label for="rv-note">Anything Dan should know? (optional)</label>
+  <textarea id="rv-note" maxlength="500" placeholder="Like: put #21 big on the poster"></textarea>
+  <label for="rv-contact">Should Dan text someone else? Their phone or email (optional)</label>
+  <input id="rv-contact" maxlength="120" autocomplete="off">
+  <div class="row"><button class="btn" type="button" id="rv-send">Send my picks to Dan</button><button class="btn ghost" type="button" id="rv-close">Keep looking</button></div>
+  <div class="msg" id="rv-msg" role="status"></div>
+</div></div>
+
+<script src="../media/holiday.js?v=2" defer></script>
+<script>
+(function () {
+  'use strict';
+  var STUDIO = 'https://studio.tail13bfae.ts.net';
+  var qs = new URLSearchParams(location.search).get('studio');
+  if (qs && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^http:\/\/127\.0\.0\.1:\d+$/.test(qs)) STUDIO = qs;   /* local tests only */
+  var code = (location.hash || '').replace(/^#/, '').trim();
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  var G = null, cart = [], list = [], at = 0, lastFocus = null, styleFor = null;
+  var KEY = 'fcs-g-' + code.slice(0, 10);
+  var ios = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var share = ios && !!navigator.canShare && !!window.File, files = {}, getting = {};
+
+  /* pick the ones you want edited (12/9): C = { n: photos in the package (0 = any number), over: $ for each one past n (null = no more) } */
+  var byId = {}, C = null, sent = null, tab = 'best', moments = {}, back = null, MAX = 400, toastT = 0;
+
+  function pic(kind, id) { return STUDIO + '/g/' + encodeURIComponent(code) + '/' + kind + '/' + id + '.jpg'; }
+  function state(head, text, link) {
+    var s = $('state'); s.textContent = ''; s.hidden = false;
+    s.appendChild(el('h1', '', head)); s.appendChild(el('p', '', text));
+    if (link) { var a = el('a', 'btn', 'DM Dan on Instagram'); a.href = 'https://ig.me/m/kodak_dann'; a.target = '_blank'; a.rel = 'noopener'; s.appendChild(a); }
+  }
+  if (!/^[A-Za-z0-9_\-]{22,64}$/.test(code)) { state('This page needs your link', 'Open the link Dan texted you (it ends with a long code).', true); return; }
+
+  function money(n) { return '$' + n; }
+  function total(p) {
+    var pr = G.prices || {}, ph = pr.photo || 5, ed = pr.edit || 10, b = pr.bundle || {}, bn = b.n || 0, bp = b.price || 0;
+    var np = p.filter(function (x) { return x.kind === 'photo'; }).length, ne = p.length - np;
+    return np * ph + (bn > 1 && bp ? Math.floor(ne / bn) * bp + (ne % bn) * ed : ne * ed);
+  }
+  function styleName(id) { for (var i = 0; i < G.styles.length; i++) if (G.styles[i].id === id) return G.styles[i].name; return id; }
+  function save() { try { localStorage.setItem(C ? KEY + '-picks' : KEY, JSON.stringify(C ? { p: idsOf(cart), s: sent } : cart)); } catch (e) {} }
+  function load() {
+    if (C) {
+      var d = {}; try { d = JSON.parse(localStorage.getItem(KEY + '-picks') || '{}') || {}; } catch (e) {}
+      var real = function (a) { return (Array.isArray(a) ? a : []).filter(function (id, i, all) { return typeof id === 'string' && all.indexOf(id) === i && valid({ id: id, kind: 'photo' }); }); };
+      cart = real(d.p).map(function (id) { return { id: id, kind: 'photo' }; });
+      sent = d.s && Array.isArray(d.s.p) && d.s.p.length ? { at: String(d.s.at || ''), p: d.s.p, total: +d.s.total || 0 } : null;
+      return;
+    }
+    try { var c = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(c)) cart = c.filter(valid); } catch (e) { cart = []; }
+  }
+  function valid(p) {
+    var inX = G.extras.some(function (x) { return x.id === p.id; }), inF = G.finals.some(function (x) { return x.id === p.id; });
+    if (p.kind === 'photo') return inX;
+    return p.kind === 'edit' && (inX || inF) && G.styles.some(function (s) { return s.id === p.style; });
+  }
+  function has(id, kind) { return cart.filter(function (p) { return p.id === id && (!kind || p.kind === kind); }); }
+  function toggle(id, kind, style) {
+    var i = -1;
+    cart.forEach(function (p, k) { if (p.id === id && p.kind === kind && (kind === 'photo' || p.style === style)) i = k; });
+    if (i >= 0) cart.splice(i, 1); else cart.push(kind === 'photo' ? { id: id, kind: 'photo' } : { id: id, kind: 'edit', style: style });
+    save(); paint();
+  }
+  function label(item) {
+    if (item.group === 'photos') return 'Photo ' + item.id.replace(/^f0?/, '');
+    if (item.group === 'collages') return 'Collage ' + item.id.slice(1);
+    if (item.group === 'edits') return item.label || 'Signature edit';
+    return (C ? 'Photo ' : 'Preview ') + item.id.replace(/^x0*/, '');
+  }
+
+  function tile(item, kind, i, all) {
+    var b = el('button', 'tile'); b.type = 'button';
+    var im = el('img'); im.loading = 'lazy'; im.decoding = 'async'; im.alt = label(item); im.src = pic('t', item.id); again(im);
+    b.appendChild(im);
+    if (item.group === 'edits') b.appendChild(el('span', 'tag', item.label));
+    b.dataset.id = item.id;
+    b.addEventListener('click', function () { open(all, i, b); });
+    return b;
+  }
+  function paintBadges() {
+    [].forEach.call(document.querySelectorAll('.tile'), function (b) {
+      var old = b.querySelector('.pick'); if (old) old.remove();
+      var p = has(b.dataset.id);
+      if (p.length) b.appendChild(el('span', 'pick', p.map(function (x) { return x.kind === 'photo' ? '✓ ' + money(G.prices.photo) : '✓ ' + styleName(x.style); }).join(' · ')));
+    });
+  }
+  function paint() {
+    if (C) return paintChoose();
+    paintBadges();
+    var n = cart.length, t = total(cart);
+    $('cart').hidden = !n;
+    $('cartText').textContent = n + (n === 1 ? ' pick · ' : ' picks · ') + money(t);
+    if (!$('lb').hidden) actions();
+  }
+
+  /* ---------- pick the ones you want edited ---------- */
+  function again(im) {                                     /* a busy moment (hundreds of small pictures): try a missed one again */
+    var n = 0, src = im.src;
+    im.addEventListener('error', function () { if (n++ < 4) setTimeout(function () { im.src = src + '?r=' + n; }, 1500 * n); });
+  }
+  function idsOf(a) { return a.map(function (p) { return p.id; }); }
+  function same(a, b) { return a.slice().sort().join() === b.slice().sort().join(); }
+  function isSent() { return !!sent && same(idsOf(cart), sent.p); }
+  function extra(n) { return C.n && n > C.n ? n - C.n : 0; }
+  function day(s) { var d = new Date(s); return isNaN(d) ? '' : ' on ' + d.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }); }
+  function photos(n) { return n + (n === 1 ? ' photo' : ' photos'); }
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3600); }
+  function flip(id) {
+    var on = has(id).length;
+    if (!on && C.n && C.over == null && cart.length >= C.n) return toast('Your package has ' + photos(C.n) + '. Take one off to swap it, or text Dan to add more.');
+    if (!on && cart.length >= MAX) return toast('That’s ' + MAX + ', the most you can send at once. Text Dan if you need more.');
+    toggle(id, 'photo');
+    if (!on && C.n && cart.length === C.n) toast('That’s all ' + C.n + ' in your package.' + (C.over ? ' Any more are ' + money(C.over) + ' each.' : ' You can still swap.'));
+  }
+  function mates(item) { return item.b && moments[item.b] ? moments[item.b] : [item]; }
+  function shown() {
+    if (tab === 'all') return G.extras;
+    if (tab === 'mine') return G.extras.filter(function (x) { return has(x.id).length; });
+    return G.extras.filter(function (x) { return x.c || mates(x).length < 2; });
+  }
+  function drawChoose() {
+    var box = $('g-choose'), items = shown(), f = document.createDocumentFragment();
+    items.forEach(function (it, i) {
+      var c = el('div', 'cell'), h = el('button', 'heart'); c.dataset.id = it.id;
+      c.appendChild(tile(it, 'extra', i, items));
+      if (tab === 'best' && mates(it).length > 1) c.firstChild.appendChild(el('span', 'tag', ''));
+      h.type = 'button'; h.appendChild(el('i', '', '♥')); h.addEventListener('click', function () { flip(it.id); }); c.appendChild(h);
+      f.appendChild(c);
+    });
+    box.textContent = ''; box.appendChild(f);
+    $('ch-empty').hidden = !(tab === 'mine' && !items.length);
+    $('ch-tip').textContent = tab === 'best' && Object.keys(moments).length ? '+3 on a photo means 3 more shots of the same moment. Tap the photo to see them.' : '';
+  }
+  function drawTabs() {
+    var box = $('ch-tabs'), best = G.extras.filter(function (x) { return x.c || mates(x).length < 2; }).length, t = [];
+    if (best < G.extras.length) t.push(['best', 'Moments (' + best + ')']);
+    t.push(['all', 'All (' + G.extras.length + ')'], ['mine', 'My picks (' + cart.length + ')']);
+    if (box.children.length !== t.length) {
+      box.textContent = '';
+      t.forEach(function (x) { var b = el('button'); b.type = 'button'; b.dataset.tab = x[0]; b.addEventListener('click', function () { tab = x[0]; drawChoose(); paint(); }); box.appendChild(b); });
+    }
+    t.forEach(function (x, i) { box.children[i].textContent = x[1]; box.children[i].setAttribute('aria-pressed', String(tab === x[0])); });
+  }
+  function paintChoose() {
+    var n = cart.length, x = extra(n), on = {}, byMoment = {};
+    cart.forEach(function (p) { on[p.id] = 1; });
+    Object.keys(moments).forEach(function (m) { byMoment[m] = moments[m].filter(function (y) { return on[y.id]; }).length; });
+    [].forEach.call($('g-choose').children, function (c) {
+      var id = c.dataset.id, h = c.querySelector('.heart'), tag = c.querySelector('.tag'), it = byId[id];
+      c.classList.toggle('on', !!on[id]); h.setAttribute('aria-pressed', String(!!on[id])); h.setAttribute('aria-label', (on[id] ? 'Take off ' : 'Pick ') + label(it).toLowerCase());
+      if (tag) { var inside = byMoment[it.b] - (on[id] ? 1 : 0); tag.textContent = '+' + (mates(it).length - 1) + (inside ? ' ♥' + inside : ''); }
+    });
+    drawTabs();
+    $('cart').hidden = !n || isSent();
+    $('cartText').textContent = (C.n ? '♥ ' + n + ' of ' + C.n : '♥ ' + n + ' picked') + (x && C.over ? ' · +' + money(x * C.over) : '');
+    $('ch-sent').hidden = !sent;
+    if (sent) {
+      var ok = isSent();
+      $('ch-sent-h').textContent = ok ? 'Sent! Dan has your picks.' : 'You changed your picks';
+      $('ch-sent-p').textContent = ok
+        ? 'You sent ' + photos(sent.p.length) + day(sent.at) + '. Dan edits those and texts you when they’re ready.' + (sent.total ? ' The extra ones come to ' + money(sent.total) + ': he’ll text you how to pay.' : '') + ' Changed your mind? Change your hearts and send again. Dan uses your newest list.'
+        : 'Dan still has the ' + photos(sent.p.length) + ' you sent' + day(sent.at) + '. Send again so he gets the new list.';
+    }
+    if (!$('lb').hidden) actions();
+  }
+  function chooseActions(item, box) {
+    var on = has(item.id).length, m = mates(item), a = el('button', 'btn' + (on ? ' on' : ''), on ? '♥ Picked (tap to take off)' : '♥ Pick this one');
+    a.type = 'button'; a.addEventListener('click', function () { flip(item.id); }); box.appendChild(a);
+    if (back) {
+      var r = el('button', 'btn ghost', '‹ Back to the others'); r.type = 'button';
+      r.addEventListener('click', function () { list = back.list; at = back.at; back = null; show(); }); box.appendChild(r);
+    } else if (m.length > 1 && tab === 'best') {
+      var s = el('button', 'btn ghost', 'See ' + (m.length - 1) + ' more like this'); s.type = 'button';
+      s.addEventListener('click', function () { back = { list: list, at: at }; list = m; at = Math.max(0, m.indexOf(byId[item.id])); show(); }); box.appendChild(s);
+    }
+  }
+  function reviewChoose() {
+    var box = $('rv-list'), n = cart.length, x = extra(n), g = el('div', 'minis'), t = $('rv-total'); box.textContent = '';
+    $('rv-h').textContent = C.n ? 'Your picks: ' + n + ' of ' + C.n : 'Your picks: ' + n;
+    cart.slice().sort(function (p, q) { return p.id < q.id ? -1 : 1; }).forEach(function (p) {
+      var c = el('div', 'mini'), im = el('img'), b = el('button'); im.alt = label(byId[p.id]); im.loading = 'lazy'; im.src = pic('t', p.id); again(im);
+      b.type = 'button'; b.setAttribute('aria-label', 'Take off ' + label(byId[p.id]).toLowerCase()); b.appendChild(el('i', '', '✕'));
+      b.addEventListener('click', function () { toggle(p.id, 'photo'); if (cart.length) reviewChoose(); else $('review').hidden = true; });
+      c.appendChild(im); c.appendChild(b); g.appendChild(c);
+    });
+    box.appendChild(g);
+    t.textContent = x && C.over ? photos(x) + ' extra: ' + money(x * C.over) : '';
+    t.appendChild(el('small', '', x && C.over ? (G.pay || 'Dan will text you how to pay.') : C.n && n < C.n ? 'You can still pick ' + (C.n - n) + ' more, or send these now.' : ''));
+    $('rv-msg').textContent = ''; $('rv-msg').className = 'msg';
+  }
+  function startChoose() {
+    C = { n: +G.choose.n || 0, over: typeof G.choose.over === 'number' ? G.choose.over : null };
+    G.extras.forEach(function (x) { byId[x.id] = x; if (x.b) (moments[x.b] = moments[x.b] || []).push(x); });
+    Object.keys(moments).forEach(function (m) { if (moments[m].length < 2) delete moments[m]; else if (!moments[m].some(function (x) { return x.c; })) moments[m][0].c = 1; });
+    if (!Object.keys(moments).length) tab = 'all';
+    $('ch-hint').textContent = 'Tap the ♥ on the ones you want edited, then send them to Dan.' + (C.n ? ' Your package has ' + photos(C.n) + (C.over ? ', and extra ones are ' + money(C.over) + ' each.' : '.') : '') + ' These are quick previews: your edited photos come without the watermark.';
+    $('rv-note').placeholder = 'Like: make photo 12 black and white';
+    $('choose').hidden = false;
+    load(); drawChoose(); paint();
+  }
+
+  /* ---------- viewer ---------- */
+  function getFile(href, name) {
+    if (files[href]) return Promise.resolve(files[href]);
+    if (!getting[href]) getting[href] = fetch(href, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+      .then(function (bl) { var f = new File([bl], name || 'Full Circle Studios.jpg', { type: 'image/jpeg' }); files[href] = f; return f; })
+      .catch(function (e) { delete getting[href]; throw e; });
+    return getting[href];
+  }
+  function saveBtn(item) {
+    var a = el('a', 'btn', 'Save photo'), href = pic('f', item.id);
+    a.href = href + '?dl=1'; a.setAttribute('download', item.name || 'Full Circle Studios.jpg');
+    if (share) getFile(href, item.name).catch(function () {});        /* fetch now so the share sheet opens inside the tap */
+    a.addEventListener('click', function (e) {
+      if (!share) return;                                               /* computers + Android: a normal download */
+      e.preventDefault();
+      var plain = function () { a.textContent = 'Save photo'; window.location.href = href + '?dl=1'; };
+      var f = files[href];
+      var go = function (ff) {
+        if (!navigator.canShare({ files: [ff] })) return plain();
+        navigator.share({ files: [ff] }).then(function () { a.textContent = 'Save photo'; })
+          .catch(function (er) { a.textContent = er && er.name === 'NotAllowedError' ? 'Ready: tap to save' : 'Save photo'; });
+      };
+      if (f) return go(f);
+      a.textContent = 'Getting it…';
+      getFile(href, item.name).then(function (f2) { a.textContent = 'Ready: tap to save'; go(f2); }).catch(plain);
+    });
+    return a;
+  }
+  function actions() {
+    var item = list[at], box = $('lbActions'); box.textContent = '';
+    if (C && item.kind !== 'final') return chooseActions(item, box);
+    if (item.kind === 'final') {
+      box.appendChild(saveBtn(item));
+      if (item.group !== 'collages' && G.styles.length && !C) {
+        var picked = has(item.id, 'edit');
+        var b = el('button', 'btn ghost' + (picked.length ? ' on' : ''), picked.length ? '✓ Signature edit: ' + picked.map(function (p) { return styleName(p.style); }).join(', ') : 'Make it a signature edit · ' + money(G.prices.edit));
+        b.type = 'button'; b.addEventListener('click', function () { pickStyle(item); }); box.appendChild(b);
+      }
+    } else {
+      var on = has(item.id, 'photo').length;
+      var a = el('button', 'btn' + (on ? ' on' : ''), on ? '✓ Extra photo added (tap to remove)' : 'Add as extra photo · ' + money(G.prices.photo));
+      a.type = 'button'; a.addEventListener('click', function () { toggle(item.id, 'photo'); }); box.appendChild(a);
+      var pe = has(item.id, 'edit');
+      var s = el('button', 'btn ghost' + (pe.length ? ' on' : ''), pe.length ? '✓ Signature edit: ' + pe.map(function (p) { return styleName(p.style); }).join(', ') : 'Signature edit · ' + money(G.prices.edit));
+      s.type = 'button'; s.addEventListener('click', function () { pickStyle(item); }); box.appendChild(s);
+    }
+  }
+  function show() {
+    var item = list[at], stage = $('lbStage'), img = $('lbImg');
+    stage.classList.toggle('tall', item.h / item.w > 2.2);
+    img.src = pic('p', item.id); img.alt = label(item);
+    if (C && list[at + 1]) new Image().src = pic('p', list[at + 1].id);      /* the next one, ready for the swipe */
+    stage.scrollTop = 0;
+    $('lbCap').textContent = label(item) + ' · ' + (at + 1) + ' of ' + list.length;
+    $('lbPrev').hidden = at === 0; $('lbNext').hidden = at === list.length - 1;
+    actions();
+  }
+  function open(all, i, from) { list = all; at = i; lastFocus = from; $('lb').hidden = false; document.body.style.overflow = 'hidden'; show(); $('lbClose').focus(); }
+  function close() { back = null; $('lb').hidden = true; document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+  $('lbClose').addEventListener('click', close);
+  $('lbPrev').addEventListener('click', function () { if (at > 0) { at--; show(); } });
+  $('lbNext').addEventListener('click', function () { if (at < list.length - 1) { at++; show(); } });
+  var tx = null;
+  $('lbStage').addEventListener('touchstart', function (e) { tx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  $('lbStage').addEventListener('touchend', function (e) {
+    if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 50) { if (dx < 0 && at < list.length - 1) at++; else if (dx > 0 && at > 0) at--; else return; show(); }
+  }, { passive: true });
+  document.addEventListener('keydown', function (e) {
+    if (!$('stylePick').hidden || !$('review').hidden) { if (e.key === 'Escape') { $('stylePick').hidden = true; $('review').hidden = true; } return; }
+    if ($('lb').hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft' && at > 0) { at--; show(); }
+    else if (e.key === 'ArrowRight' && at < list.length - 1) { at++; show(); }
+  });
+
+  /* ---------- style picker ---------- */
+  function pickStyle(item) {
+    styleFor = item;
+    $('sp-sub').textContent = label(item) + ': ' + money(G.prices.edit) + ' each, any ' + G.prices.bundle.n + ' signature edits for ' + money(G.prices.bundle.price) + '. Tap a style again to remove it.';
+    var box = $('sp-list'); box.textContent = '';
+    G.styles.forEach(function (s) {
+      var b = el('button', 'style' + (has(item.id, 'edit').some(function (p) { return p.style === s.id; }) ? ' sel' : '')); b.type = 'button';
+      var im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = pic('s', s.id); b.appendChild(im);
+      var d = el('div'); d.appendChild(el('b', '', s.name)); d.appendChild(el('small', '', s.about || '')); b.appendChild(d);
+      b.addEventListener('click', function () { toggle(item.id, 'edit', s.id); $('stylePick').hidden = true; });
+      box.appendChild(b);
+    });
+    $('stylePick').hidden = false;
+  }
+  $('sp-cancel').addEventListener('click', function () { $('stylePick').hidden = true; });
+  $('stylePick').addEventListener('click', function (e) { if (e.target === $('stylePick')) $('stylePick').hidden = true; });
+
+  /* ---------- review + send ---------- */
+  function review() {
+    if (C) return reviewChoose();
+    var box = $('rv-list'); box.textContent = '';
+    cart.forEach(function (p, k) {
+      var line = el('div', 'line'), im = el('img'); im.alt = ''; im.src = pic('t', p.id); line.appendChild(im);
+      var item = G.finals.concat(G.extras).filter(function (x) { return x.id === p.id; })[0] || {};
+      var w = el('div', 'what', label(item)); w.appendChild(el('small', '', p.kind === 'photo' ? 'Extra photo, in your look' : 'Signature edit: ' + styleName(p.style)));
+      line.appendChild(w);
+      var x = el('button', '', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Remove');
+      x.addEventListener('click', function () { cart.splice(k, 1); save(); paint(); if (cart.length) review(); else $('review').hidden = true; });
+      line.appendChild(x); box.appendChild(line);
+    });
+    var ne = cart.filter(function (p) { return p.kind === 'edit'; }).length;
+    var t = $('rv-total'); t.textContent = 'Total: ' + money(total(cart));
+    t.appendChild(el('small', '', (ne >= G.prices.bundle.n ? 'Includes ' + G.prices.bundle.n + ' signature edits for ' + money(G.prices.bundle.price) + '. ' : '') + (G.pay || 'Dan will text you how to pay.')));
+    $('rv-msg').textContent = ''; $('rv-msg').className = 'msg';
+  }
+  $('cartOpen').addEventListener('click', function () { review(); $('review').hidden = false; $('rv-send').focus({ preventScroll: true }); if (C) $('review').firstElementChild.scrollTop = 0; });
+  $('rv-close').addEventListener('click', function () { $('review').hidden = true; });
+  $('review').addEventListener('click', function (e) { if (e.target === $('review')) $('review').hidden = true; });
+  $('rv-send').addEventListener('click', function () {
+    var b = this; if (!cart.length) return;
+    b.disabled = true; b.textContent = 'Sending…';
+    var going = idsOf(cart);
+    fetch(STUDIO + '/api/g/' + encodeURIComponent(code) + '/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit', referrerPolicy: 'no-referrer',
+      body: JSON.stringify({ picks: C ? idsOf(cart) : cart, note: $('rv-note').value, contact: $('rv-contact').value }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (res) {
+        if (res.s === 200 && res.d.ok && C) {
+          sent = { at: new Date().toISOString(), p: going, total: res.d.total || 0 };
+          save(); paint(); $('review').hidden = true; $('rv-note').value = ''; $('rv-contact').value = '';
+          $('ch-sent').scrollIntoView({ block: 'center' }); try { $('ch-sent').focus({ preventScroll: true }); } catch (e) {}
+        } else if (res.s === 200 && res.d.ok) {
+          $('sentText').textContent = 'Total ' + money(res.d.total) + '. ' + (G.pay || 'Dan will text you how to pay.') + ' Your new photos come after that.';
+          cart = []; save(); paint(); $('review').hidden = true; $('rv-note').value = ''; $('rv-contact').value = '';
+          $('sent').hidden = false; $('sent').scrollIntoView({ block: 'center' }); try { $('sent').focus({ preventScroll: true }); } catch (e) {}
+        } else {
+          $('rv-msg').className = 'msg bad'; $('rv-msg').textContent = res.d.error || 'That didn’t go through. Try again, or DM Dan.';
+        }
+      }, function () { $('rv-msg').className = 'msg bad'; $('rv-msg').textContent = 'Couldn’t reach Dan’s server. Check your connection and try again, or DM @kodak_dann.'; })
+      .then(function () { b.disabled = false; b.textContent = 'Send my picks to Dan'; if ($('rv-msg').textContent) $('rv-msg').scrollIntoView({ block: 'nearest' }); });
+  });
+
+  /* ---------- start ---------- */
+  fetch(STUDIO + '/api/g/' + encodeURIComponent(code), { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.s !== 200) return state(res.s === 410 ? 'This gallery has expired' : res.s === 429 ? 'Too many tries' : 'This link isn’t right',
+                                     res.d.error || 'Check the link Dan sent you.', true);
+      G = res.d; G.finals = G.finals || []; G.extras = G.extras || []; G.styles = G.styles || [];
+      G.prices = G.prices || { photo: 5, edit: 10, bundle: { n: 3, price: 20 } };
+      $('state').hidden = true;
+      document.title = (G.client ? G.client + '’s photos' : 'Your photos') + ' | Full Circle Studios';
+      $('title').textContent = G.title || 'Your photos'; $('sub').textContent = G.sub || ''; $('note').textContent = G.note || '';
+      if (G.expires) { var d = new Date(G.expires + 'T12:00:00'); $('until').textContent = 'This private page is open until ' + d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + '.'; }
+      $('intro').hidden = false;
+      var finals = G.finals.map(function (f) { return Object.assign({ kind: 'final' }, f); });
+      [['photos', 'g-photos'], ['collages', 'g-collages'], ['edits', 'g-edits']].forEach(function (g) {
+        var items = finals.filter(function (f) { return f.group === g[0]; });
+        var box = $(g[1]); items.forEach(function (it, i) { box.appendChild(tile(it, 'final', i, items)); });
+        if (g[0] !== 'photos') $('h-' + g[0]).hidden = box.hidden = !items.length;
+      });
+      $('mine').hidden = !finals.length;
+      if (G.choose && G.extras.length) return startChoose();
+      if (G.extras.length || G.styles.length) {
+        var pr = $('prices'), P = G.prices;
+        [[money(P.photo), 'extra photo, edited in your look'], [money(P.edit), 'signature edit (any style below)'], [P.bundle.n + ' for ' + money(P.bundle.price), 'any ' + P.bundle.n + ' signature edits']]
+          .forEach(function (x) { var c = el('div', 'price'); c.appendChild(el('b', '', x[0])); c.appendChild(el('span', '', x[1])); pr.appendChild(c); });
+        G.styles.forEach(function (s) {
+          var c = el('div', 'style'), im = el('img'); im.loading = 'lazy'; im.alt = s.name + ' example'; im.src = pic('s', s.id); c.appendChild(im);
+          var d = el('div'); d.appendChild(el('b', '', s.name)); d.appendChild(el('small', '', s.about || '')); c.appendChild(d); $('styles').appendChild(c);
+        });
+        var xs = G.extras.map(function (x) { return Object.assign({ kind: 'extra' }, x); });
+        xs.forEach(function (x, i) { $('g-extras').appendChild(tile(x, 'extra', i, xs)); });
+        $('more').hidden = false;
+      }
+      load(); paint();
+    }, function () { state('Can’t reach the gallery', 'Dan’s photo server didn’t answer. Check your connection and try again in a minute.', true); });
+})();
+</script>
+</body>
+</html>
