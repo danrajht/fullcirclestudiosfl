@@ -215,7 +215,8 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
   /* pick the ones you want edited (12/9): C = { n: photos in the package (0 = any number), over: $ for each one past n (null = no more) } */
   var byId = {}, C = null, sent = null, tab = 'all', moments = {}, back = null, MAX = 400, toastT = 0;
 
-  function pic(kind, id) { return STUDIO + '/g/' + encodeURIComponent(code) + '/' + kind + '/' + id + '.jpg'; }
+  var PICV = '2';   /* bump when every gallery's pictures are remade (12/12: big centred watermark), so phones drop the cached ones */
+  function pic(kind, id) { return STUDIO + '/g/' + encodeURIComponent(code) + '/' + kind + '/' + id + '.jpg' + (kind === 'f' ? '' : '?v=' + PICV); }   /* finals: never watermarked, and saveBtn adds ?dl=1 */
   function state(head, text, link) {
     var s = $('state'); s.textContent = ''; s.hidden = false;
     s.appendChild(el('h1', '', head)); s.appendChild(el('p', '', text));
