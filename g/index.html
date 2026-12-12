@@ -144,6 +144,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
   <section id="choose" hidden>
     <h2>Pick your photos</h2>
     <p class="hint" id="ch-hint"></p>
+    <div id="ch-samples" hidden><h3>Sample edits</h3><p class="hint">How your picks can come out: a few from this shoot, edited by Dan.</p><div class="grid" id="g-samples"></div></div>
     <div id="ch-sent" class="done" hidden tabindex="-1"><h3 id="ch-sent-h"></h3><p id="ch-sent-p"></p></div>
     <div class="tabs" role="group" aria-label="Which photos to show" id="ch-tabs"></div>
     <p class="hint" id="ch-tip"></p>
@@ -268,6 +269,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     save(); paint();
   }
   function label(item) {
+    if (item.kind === 'sample') return item.name || 'Sample edit';
     if (item.group === 'photos') return 'Photo ' + item.id.replace(/^f0?/, '');
     if (item.group === 'collages') return 'Collage ' + item.id.slice(1);
     if (item.group === 'edits') return item.label || 'Signature edit';
@@ -276,9 +278,10 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
 
   function tile(item, kind, i, all) {
     var b = el('button', 'tile'); b.type = 'button';
-    var im = el('img'); im.loading = 'lazy'; im.decoding = 'async'; im.alt = label(item); im.src = pic('t', item.id); again(im);
+    var im = el('img'); im.loading = 'lazy'; im.decoding = 'async'; im.alt = label(item); im.src = pic(item.kind === 'sample' ? 's' : 't', item.id); again(im);
     b.appendChild(im);
     if (item.group === 'edits') b.appendChild(el('span', 'tag', item.label));
+    if (item.kind === 'sample') b.appendChild(el('span', 'tag', item.name));
     b.dataset.id = item.id;
     b.addEventListener('click', function () { open(all, i, b); });
     return b;
@@ -402,6 +405,9 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     if (!Object.keys(moments).length) tab = 'all';
     $('ch-hint').textContent = 'Tap the ♥ on the ones you want edited, then send them to Dan.' + (C.n ? ' Your package has ' + photos(C.n) + (C.over ? ', and extra ones are ' + money(C.over) + ' each' + (deal() ? ' (' + deal() + ')' : '') + '.' : '.') : '') + ' These are quick previews: your edited photos come without the watermark.';
     $('rv-note').placeholder = 'Like: make photo 12 black and white';
+    /* 12/12 Dan: 2 or 3 finished edits at the top so the client sees how picks can come out (watermarked, s\ pictures, look only) */
+    var sm = G.styles.filter(function (s) { return s.w && s.h; }).map(function (s) { return Object.assign({ kind: 'sample' }, s); });
+    if (sm.length) { sm.forEach(function (it, i) { $('g-samples').appendChild(tile(it, 'sample', i, sm)); }); $('ch-samples').hidden = false; }
     $('choose').hidden = false;
     load(); drawChoose(); paint();
   }
@@ -436,6 +442,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
   }
   function actions() {
     var item = list[at], box = $('lbActions'); box.textContent = '';
+    if (item.kind === 'sample') return;                                  /* a sample edit: look only */
     if (C && item.kind !== 'final') return chooseActions(item, box);
     if (item.kind === 'final') {
       box.appendChild(saveBtn(item));
@@ -456,7 +463,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
   function show() {
     var item = list[at], stage = $('lbStage'), img = $('lbImg');
     stage.classList.toggle('tall', item.h / item.w > 2.2);
-    img.src = pic('p', item.id); img.alt = label(item);
+    img.src = pic(item.kind === 'sample' ? 's' : 'p', item.id); img.alt = label(item);
     if (C && list[at + 1]) new Image().src = pic('p', list[at + 1].id);      /* the next one, ready for the swipe */
     stage.scrollTop = 0;
     $('lbCap').textContent = label(item) + ' · ' + (at + 1) + ' of ' + list.length;
