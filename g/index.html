@@ -212,7 +212,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
   var share = ios && !!navigator.canShare && !!window.File, files = {}, getting = {};
 
   /* pick the ones you want edited (12/9): C = { n: photos in the package (0 = any number), over: $ for each one past n (null = no more) } */
-  var byId = {}, C = null, sent = null, tab = 'best', moments = {}, back = null, MAX = 400, toastT = 0;
+  var byId = {}, C = null, sent = null, tab = 'all', moments = {}, back = null, MAX = 400, toastT = 0;
 
   function pic(kind, id) { return STUDIO + '/g/' + encodeURIComponent(code) + '/' + kind + '/' + id + '.jpg'; }
   function state(head, text, link) {
@@ -339,8 +339,9 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
   }
   function drawTabs() {
     var box = $('ch-tabs'), best = G.extras.filter(function (x) { return x.c || mates(x).length < 2; }).length, t = [];
+    t.push(['all', 'All (' + G.extras.length + ')']);                /* Dan 12/12: open on All, so clients just scroll and pick */
     if (best < G.extras.length) t.push(['best', 'Moments (' + best + ')']);
-    t.push(['all', 'All (' + G.extras.length + ')'], ['mine', 'My picks (' + cart.length + ')']);
+    t.push(['mine', 'My picks (' + cart.length + ')']);
     if (box.children.length !== t.length) {
       box.textContent = '';
       t.forEach(function (x) { var b = el('button'); b.type = 'button'; b.dataset.tab = x[0]; b.addEventListener('click', function () { tab = x[0]; drawChoose(); paint(); }); box.appendChild(b); });
