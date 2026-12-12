@@ -240,6 +240,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   var spotDay = {};          // chosen day per spot page
   var adminState = null;
   var filmSent = null;       // the last "Ask … to film" message on this visit (kept through redraws)
+  var addNote = null;        // admin "Add names": what didn't get added, kept through redraws (Dan 12/12)
 
   // ---- small helpers ----
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -339,7 +340,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 
   // ---- views ----
   function route() { var h = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent); return h; }
-  window.addEventListener('hashchange', function () { render(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', function () { addNote = null; render(); window.scrollTo(0, 0); });   // an old "Not added" note doesn't follow you to another page
 
   function render() {
     var r = route();
@@ -490,6 +491,11 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
         '<label style="flex:0 1 150px">Bringing<select id="pl"><option value="0">Just me</option><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option></select></label></div>' +
         '<button class="btn" id="in" type="button"' + (offline ? ' disabled' : '') + '>I\'m in</button><p class="err" id="jerr"></p></div>';
     }
+    // Dan 12/12: admin adds guys who said they're in on the group chat (only phones with the admin key see this box)
+    if (isAdmin() && !done) html += '<div class="box" id="adminadd"><h3>Add names <span class="tag">Admin</span></h3>' +
+      '<p>For guys who said they\'re in on the chat. They show on the list like everyone else. Commas between names, +1 after a name for a guest.</p>' +
+      '<label>Names<input id="an" maxlength="300" autocomplete="off" autocapitalize="words" placeholder="Rich, Shifty +1"></label>' +
+      '<button class="btn ghost" id="aadd" type="button"' + (offline ? ' disabled' : '') + '>Add to the list</button><p class="err" id="aerr2"></p></div>';
     html += '<div class="share"><button class="btn ghost" id="sh" type="button">Share link</button><button class="btn ghost" id="cp" type="button">Copy for group chat</button></div>';
     // get it filmed: each button is a real link to the person's Instagram DMs (a real tap opens the app best);
     // the tap also copies a ready message and quietly notes the ask on Dan's admin list
@@ -514,7 +520,30 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
         post('/api/join', { runId: r.id, name: name, plus: +document.getElementById('pl').value }).then(function (j) {
           ls('pk_name', name); setMine(r.id, { pid: j.pid, token: j.token });
           nm.blur(); toast("You're in ✓"); return refresh(true);
-        }).catch(function (e) { inBtn.disabled = false; jerr.textContent = e.message; });
+        }).catch(function (e) {
+          inBtn.disabled = false;
+          // Dan 12/12: Dan may have added them from the group chat already: tell them they're good
+          jerr.textContent = e.status === 409 && /already in/i.test(e.message) ? name + " is already on the list ✓ If that's you, you're good. Not you? Add your last initial." : e.message;
+        });
+      };
+    }
+    var aadd = document.getElementById('aadd');
+    if (aadd) {
+      var an = document.getElementById('an'), aerr = document.getElementById('aerr2');
+      if (addNote && addNote.runId === r.id) { aerr.textContent = addNote.msg; an.value = addNote.left; }
+      an.addEventListener('keydown', function (e) { if (e.key === 'Enter') aadd.click(); });
+      aadd.onclick = function () {
+        if (!an.value.trim()) { aerr.textContent = 'Type a name first, like: Rich, Shifty +1'; an.focus(); return; }
+        aadd.disabled = true; aerr.textContent = 'Adding…';
+        addNames(r.id, an.value).then(function (res) {
+          addNote = res.errs.length ? { runId: r.id, msg: res.msg, left: res.left } : null;
+          if (res.added.length) toast('Added ' + res.added.join(', '));
+          an.value = ''; an.blur();
+          return refresh(true);
+        }).then(function () {        // no redraw happened (e.g. board offline): put the box back by hand
+          if (!document.body.contains(aadd)) return;
+          aadd.disabled = !!offline; aerr.textContent = addNote ? addNote.msg : ''; an.value = addNote ? addNote.left : '';
+        });
       };
     }
     var out = document.getElementById('out');
@@ -545,11 +574,11 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       if (navigator.share) navigator.share({ title: runName(r), text: text, url: url }).catch(function () {});
       else copy(url, 'Link copied');
     };
-    document.getElementById('cp').onclick = function () {
-      var st = status(r), where = runName(r) !== p.name ? p.name + (p.address ? ' (' + p.address + ')' : '') : (p.address || '');
-      var lines = [runName(r) + ' · ' + dayLong(r.date) + ' · ' + fmtTime(r.time)].concat(where ? [where] : [],
-        [st.on ? 'Game on: ' + st.n + ' in' : st.n + '/' + st.g + ' in, need ' + (st.g - st.n) + ' more', '']);
-      r.players.forEach(function (pl) { lines.push(pl.name + (pl.plus ? ' +' + pl.plus : '')); });
+    document.getElementById('cp').onclick = function () {   // Dan 12/12: short version, his wording + the time (no address line; the link has it)
+      var st = status(r);
+      var lines = [runName(r) + ' · ' + dayLong(r.date) + ' · ' + fmtTime(r.time),
+        st.on ? 'Game on: ' + st.n + ' in' : st.n + '/' + st.g + ' in, need at least ' + (st.g - st.n) + ' more'];
+      if (r.players.length) { lines.push(''); r.players.forEach(function (pl) { lines.push(pl.name + (pl.plus ? ' +' + pl.plus : '')); }); }
       lines.push('', "Tap I'm in: " + runUrl(r));
       copy(lines.join('\n'), 'Copied. Paste it in the chat');
     };
@@ -589,6 +618,38 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   function copy(text, msg) {
     function fallback() { var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); toast(msg); } catch (e) { toast('Copy failed'); } t.remove(); }
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { toast(msg); }, fallback); else fallback();
+  }
+
+  // ---- admin: add names for guys who said they're in on the group chat (Dan 12/12) ----
+  // Uses the same public join as everyone (nothing changed on the server); this phone keeps no "you" link to those
+  // names, only Dan's own I'm in does that. "Rich, Shifty +1" = Rich, and Shifty bringing one. No cap at the goal:
+  // a run takes more than it needs (the server stops at 60 on one run).
+  function isAdmin() { return !!ls('pk_admin'); }
+  function parseNames(text) {
+    return String(text).split(/[,;\n]+/).map(function (s) { return s.trim().replace(/\s+/g, ' '); }).filter(Boolean).map(function (s) {
+      var m = /^(.*?)\s*\+\s*(\d+)$/.exec(s);
+      return { raw: s, name: m ? m[1] : s, plus: m ? +m[2] : 0 };
+    });
+  }
+  function addNames(runId, text) {
+    var added = [], errs = [], left = [], stop = '';
+    return parseNames(text).reduce(function (chain, it) {
+      return chain.then(function () {
+        if (stop) { left.push(it.raw); return; }
+        if (!/^[A-Za-z0-9 .'\-]{1,24}$/.test(it.name)) { errs.push(it.raw + ': letters and numbers only, up to 24'); left.push(it.raw); return; }
+        if (it.plus > 3) { errs.push(it.raw + ': +3 is the most'); left.push(it.raw); return; }
+        return post('/api/join', { runId: runId, name: it.name, plus: it.plus }).then(function () { added.push(it.name + (it.plus ? ' +' + it.plus : '')); }, function (e) {
+          if (e.status === 409 && /already in/i.test(e.message)) { errs.push(it.name + ' is already on the list'); return; }   // nothing to redo
+          left.push(it.raw);
+          if (e.status === 429 || e.status === 0 || e.status === 404) { stop = e.status === 429 ? 'too many at once, wait a minute and add the rest' : e.message; return; }
+          errs.push(it.raw + ': ' + e.message);
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      if (stop) errs.push(stop);
+      var msg = (added.length ? 'Added ' + added.join(', ') + '. ' : '') + (errs.length ? 'Not added: ' + errs.join('; ') : '');
+      return { added: added, errs: errs, left: left.join(', '), msg: msg.trim() };
+    });
   }
 
   function viewNew(spotId, day) {
@@ -661,7 +722,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   }
   function drawAdmin() {
     var a = adminState, pk = {}; a.parks.forEach(function (p) { pk[p.id] = p; });
-    var html = '<a class="back" href="#/">← All runs</a><div class="head"><div class="eyebrow">Only you</div><h1>Admin</h1><p>Hide spam, remove names, mark runs you\'re filming, set weekly runs. <a href="#/admin" id="lo" style="color:var(--accent2);text-decoration:underline">Log out of admin</a></p></div>';
+    var html = '<a class="back" href="#/">← All runs</a><div class="head"><div class="eyebrow">Only you</div><h1>Admin</h1><p>Add names from the group chat (+ Names), hide spam, remove names, mark runs you\'re filming, set weekly runs.<a href="#/admin" id="lo" style="color:var(--accent2);text-decoration:underline">Log out of admin</a></p></div>';
     html += '<section class="sec"><h2>Film requests <small>' + a.film.length + '</small></h2><p class="muted" style="margin:-6px 0 12px;font-size:.88rem">Taps on Ask Dan / Ask Josh. The person sends the message in your Instagram DMs.</p><div class="adm">';
     if (!a.film.length) html += '<div class="empty">None yet.</div>';
     a.film.slice().reverse().forEach(function (f) {
@@ -677,7 +738,8 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       var p = pk[r.parkId];
       html += '<div class="it' + (r.hidden ? ' hid' : '') + '"><span><b>' + esc(r.title || (p ? p.name : '?')) + '</b> · ' + esc(dayName(r.date)) + ' ' + esc(fmtTime(r.time)) + ' · ' + total(r) + '/' + r.goal + (r.host ? ' · by ' + esc(r.host) : '') + (r.note ? ' · ' + esc(r.note) : '') + '<br>' +
         r.players.map(function (pl) { return '<span class="chip">' + esc(pl.name) + (pl.plus ? ' +' + pl.plus : '') + '<button type="button" data-rm="' + esc(r.id) + '|' + esc(pl.id) + '" aria-label="Remove ' + esc(pl.name) + '">×</button></span>'; }).join('') + '</span>' +
-        '<span class="acts"><button class="btn small ghost" data-a="' + (r.filming ? 'notFilming' : 'filming') + '" data-r="' + esc(r.id) + '">' + (r.filming ? 'Not filming' : '📷 Filming') + '</button>' +
+        '<span class="acts">' + (r.hidden ? '' : '<button class="btn small ghost" data-add="' + esc(r.id) + '" data-n="' + esc((r.title || (p ? p.name : 'this run')) + ', ' + dayName(r.date)) + '">+ Names</button>') +
+        '<button class="btn small ghost" data-a="' + (r.filming ? 'notFilming' : 'filming') + '" data-r="' + esc(r.id) + '">' + (r.filming ? 'Not filming' : '📷 Filming') + '</button>' +
         '<button class="btn small ' + (r.hidden ? 'ghost' : 'danger') + '" data-a="' + (r.hidden ? 'showRun' : 'hideRun') + '" data-r="' + esc(r.id) + '">' + (r.hidden ? 'Show' : 'Hide') + '</button></span></div>';
     });
     html += '</div></section><section class="sec"><h2>Spots</h2><div class="adm">';
@@ -696,6 +758,16 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
     document.getElementById('lo').onclick = function (e) { e.preventDefault(); localStorage.removeItem('pk_admin'); viewAdmin(); };
     app.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { b.disabled = true; act({ action: b.dataset.a, runId: b.dataset.r, parkId: b.dataset.p }); }; });
     app.querySelectorAll('[data-rm]').forEach(function (b) { b.onclick = function () { var x = b.dataset.rm.split('|'); if (confirm('Remove this name?')) act({ action: 'removePlayer', runId: x[0], pid: x[1] }); }; });
+    app.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () {   // Dan 12/12: add guys from the group chat
+      var t = prompt('Add names to ' + b.dataset.n + '\nCommas between names, +1 after a name for a guest (like: Rich, Shifty +1)', '');
+      if (!t || !t.trim()) return;
+      b.disabled = true;
+      addNames(b.dataset.add, t).then(function (res) {
+        if (res.added.length) toast('Added ' + res.added.join(', '));
+        if (res.errs.length) alert(res.msg);
+        refresh(); viewAdmin();
+      });
+    }; });
     app.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () {
       var p = pk[b.dataset.e], n = prompt('Spot name', p.name); if (n === null) return; var ad = prompt('Address', p.address); if (ad === null) return;
       act({ action: 'editPark', parkId: p.id, name: n, address: ad });
