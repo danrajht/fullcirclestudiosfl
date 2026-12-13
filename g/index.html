@@ -102,6 +102,10 @@ button{touch-action:manipulation}
 .heart{position:absolute;right:0;bottom:0;width:48px;height:48px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .heart i{font-style:normal;font-size:1.25rem;line-height:1;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.58);color:#fff}
 .heart[aria-pressed=true] i{background:var(--ok);color:#06140c}
+.lb-heart{position:fixed;right:10px;bottom:90px;width:68px;height:68px;z-index:2}   /* 12/13 Dan: pick from the full photo too; bottom set by JS just above the buttons */
+.lb-heart i{width:54px;height:54px;font-size:1.75rem;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.lb-heart.pop i{animation:pop .28s ease-out}
+@keyframes pop{50%{transform:scale(1.25)}}
 .heart:focus-visible{outline:3px solid var(--accent2);outline-offset:-4px;border-radius:50%}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
 .tabs button{background:var(--card);border:1px solid var(--line);color:var(--text);font:inherit;font-size:.92rem;font-weight:600;border-radius:999px;padding:9px 15px;min-height:44px;cursor:pointer}
@@ -175,6 +179,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
   <div class="lb-top"><span id="lbCap"></span><button class="lb-x" id="lbClose" type="button" aria-label="Close">✕</button></div>
   <div class="lb-stage" id="lbStage"><img id="lbImg" alt=""><button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="Previous photo">‹</button><button class="lb-nav lb-next" id="lbNext" type="button" aria-label="Next photo">›</button></div>
+  <button class="heart lb-heart" id="lbHeart" type="button" hidden aria-pressed="false" aria-label="Pick this one"><i>♥</i></button>
   <div class="lb-actions" id="lbActions"></div>
 </div>
 
@@ -441,9 +446,24 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     });
     return a;
   }
-  function actions() {
-    var item = list[at], box = $('lbActions'); box.textContent = '';
-    if (item.kind === 'sample') return;                                  /* a sample edit: look only */
+  function actions() {                                                   /* the buttons, then the big heart just above them, over the photo */
+    drawActions(); placeHeart();
+  }
+  function placeHeart() {                                                /* on the photo's bottom-right corner (above the buttons, inside the screen) */
+    var hb = $('lbHeart'), img = $('lbImg'); if (hb.hidden) return;
+    var floor = $('lbActions').getBoundingClientRect().top - 8, r = img.complete && img.naturalWidth ? img.getBoundingClientRect() : null;
+    var b = r ? Math.min(r.bottom - 4, floor) : floor, rt = r ? Math.min(window.innerWidth - r.right + 4, window.innerWidth - 78) : 10;
+    hb.style.bottom = Math.max(0, window.innerHeight - b) + 'px'; hb.style.right = Math.max(4, rt) + 'px';
+  }
+  $('lbImg').addEventListener('load', placeHeart); $('lbStage').addEventListener('scroll', placeHeart, { passive: true });
+  function drawActions() {
+    var item = list[at], box = $('lbActions'), hb = $('lbHeart'); box.textContent = '';
+    hb.hidden = !(C && item.kind !== 'final' && item.kind !== 'sample');
+    if (!hb.hidden) {
+      var hon = !!has(item.id).length;
+      hb.setAttribute('aria-pressed', String(hon)); hb.setAttribute('aria-label', (hon ? 'Take off ' : 'Pick ') + label(item).toLowerCase());
+    }
+    if (item.kind === 'sample') return;                                 /* a sample edit: look only */
     if (C && item.kind !== 'final') return chooseActions(item, box);
     if (item.kind === 'final') {
       box.appendChild(saveBtn(item));
@@ -474,6 +494,11 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
   function open(all, i, from) { list = all; at = i; lastFocus = from; $('lb').hidden = false; document.body.style.overflow = 'hidden'; show(); $('lbClose').focus(); }
   function close() { back = null; $('lb').hidden = true; document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
   $('lbClose').addEventListener('click', close);
+  $('lbHeart').addEventListener('click', function () {
+    var hb = this, id = list[at].id, was = has(id).length; flip(id);
+    if (!was && has(id).length) { hb.classList.remove('pop'); void hb.offsetWidth; hb.classList.add('pop'); }
+  });
+  window.addEventListener('resize', function () { if (!$('lb').hidden) actions(); });
   $('lbPrev').addEventListener('click', function () { if (at > 0) { at--; show(); } });
   $('lbNext').addEventListener('click', function () { if (at < list.length - 1) { at++; show(); } });
   var tx = null;
