@@ -37,6 +37,17 @@ h3{font-size:1.05rem;margin:28px 0 10px}
 .jumps button{background:var(--card);border:1px solid var(--line);color:var(--text);font:inherit;font-weight:600;font-size:.9rem;padding:9px 16px;border-radius:999px;cursor:pointer}
 .jumps button:hover{border-color:var(--accent2)}
 h3.grp{scroll-margin-top:84px}
+/* Unedited / Edited switch (12/15 G20): stays under the top bar while you scroll */
+.sets{position:sticky;top:64px;z-index:15;background:var(--bg);margin:-12px -20px 12px;padding:28px 20px 10px;border-bottom:1px solid var(--line)}
+.sets div{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:620px}
+.sets button{background:var(--card);border:2px solid var(--line);color:var(--text);font:inherit;text-align:left;border-radius:14px;padding:8px 14px;min-height:58px;cursor:pointer}
+.sets button b{display:block;font-size:1.05rem;line-height:1.3}
+.sets button small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.sets button:hover{border-color:var(--accent2)}
+.sets button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sets button[aria-pressed=true] small{color:inherit;opacity:.9}
+.sets button:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.setbox h3.grp{scroll-margin-top:180px}
 .state{margin:80px auto;max-width:520px;text-align:center;color:var(--muted)}
 .state h1{color:var(--text);font-size:1.6rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;padding:12px 20px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;min-height:46px}
@@ -225,7 +236,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
   var byId = {}, C = null, sent = null, tab = 'all', moments = {}, back = null, MAX = 400, toastT = 0;
 
   var PICV = '2';   /* bump when every gallery's pictures are remade (12/12: big centred watermark), so phones drop the cached ones */
-  function pic(kind, id) { return STUDIO + '/g/' + encodeURIComponent(code) + '/' + kind + '/' + id + '.jpg' + (kind === 'f' ? '' : '?v=' + PICV); }   /* finals: never watermarked, and saveBtn adds ?dl=1 */
+  function pic(kind, id, v) { return STUDIO + '/g/' + encodeURIComponent(code) + '/' + kind + '/' + id + '.jpg' + (kind === 'f' ? (v ? '?v=' + v : '') : '?v=' + PICV + (v ? '.' + v : '')); }   /* finals: never watermarked, and saveBtn adds ?dl=1 */
   function state(head, text, link) {
     var s = $('state'); s.textContent = ''; s.hidden = false;
     s.appendChild(el('h1', '', head)); s.appendChild(el('p', '', text));
@@ -283,13 +294,13 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     if (item.group === 'photos') return 'Photo ' + item.id.replace(/^f0?/, '');
     if (item.group === 'collages') return 'Collage ' + item.id.slice(1);
     if (item.group === 'edits') return item.label || 'Signature edit';
-    if (item.kind === 'final') return 'Photo ' + item.id.replace(/^f0*/, '');   /* other groups (12/14: crowd, reporters) */
+    if (item.kind === 'final') return 'Photo ' + item.id.replace(/^[a-z]0*/, '');   /* other groups (12/14: crowd, reporters) */
     return (C ? 'Photo ' : 'Preview ') + item.id.replace(/^x0*/, '');
   }
 
   function tile(item, kind, i, all) {
     var b = el('button', 'tile'); b.type = 'button';
-    var im = el('img'); im.loading = 'lazy'; im.decoding = 'async'; im.alt = label(item); im.src = pic(item.kind === 'sample' ? 's' : 't', item.id); again(im);
+    var im = el('img'); im.loading = 'lazy'; im.decoding = 'async'; im.alt = label(item); im.src = pic(item.kind === 'sample' ? 's' : 't', item.id, item.v); again(im);
     b.appendChild(im);
     if (item.group === 'edits') b.appendChild(el('span', 'tag', item.label));
     if (item.kind === 'sample') b.appendChild(el('span', 'tag', item.name));
@@ -423,6 +434,24 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     load(); drawChoose(); paint();
   }
 
+  /* ---------- unedited / edited versions of the same photos (12/15 G20) ---------- */
+  var SET_NAMES = { unedited: ['Unedited', 'As shot, no changes'], edited: ['Edited', 'Color and light only'] };
+  function setName(s) { return SET_NAMES[s] ? SET_NAMES[s][0] : s.charAt(0).toUpperCase() + s.slice(1); }
+  function pickSet(s) {                                                  /* both grids are the same size, so you stay at the same photo */
+    var y = window.scrollY;
+    [].forEach.call(document.querySelectorAll('.setbox'), function (b) { b.hidden = b.dataset.set !== s; });
+    [].forEach.call(document.querySelectorAll('.sets button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === s)); });
+    window.scrollTo(0, y);
+  }
+  function twinBtn(item) {
+    var t = item.twin, b = el('button', 'btn ghost', 'See it ' + setName(t.set).toLowerCase()); b.type = 'button';
+    b.addEventListener('click', function () {
+      pickSet(t.set); list = t.list; at = list.indexOf(t);
+      lastFocus = document.querySelector('.tile[data-id="' + t.id + '"]') || lastFocus; show();
+    });
+    return b;
+  }
+
   /* ---------- viewer ---------- */
   function getFile(href, name) {
     if (files[href]) return Promise.resolve(files[href]);
@@ -432,13 +461,13 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     return getting[href];
   }
   function saveBtn(item) {
-    var a = el('a', 'btn', 'Save photo'), href = pic('f', item.id);
-    a.href = href + '?dl=1'; a.setAttribute('download', item.name || 'Full Circle Studios.jpg');
+    var a = el('a', 'btn', 'Save photo'), href = pic('f', item.id, item.v), dl = href + (href.indexOf('?') < 0 ? '?' : '&') + 'dl=1';
+    a.href = dl; a.setAttribute('download', item.name || 'Full Circle Studios.jpg');
     if (share) getFile(href, item.name).catch(function () {});        /* fetch now so the share sheet opens inside the tap */
     a.addEventListener('click', function (e) {
       if (!share) return;                                               /* computers + Android: a normal download */
       e.preventDefault();
-      var plain = function () { a.textContent = 'Save photo'; window.location.href = href + '?dl=1'; };
+      var plain = function () { a.textContent = 'Save photo'; window.location.href = dl; };
       var f = files[href];
       var go = function (ff) {
         if (!navigator.canShare({ files: [ff] })) return plain();
@@ -472,6 +501,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     if (C && item.kind !== 'final') return chooseActions(item, box);
     if (item.kind === 'final') {
       box.appendChild(saveBtn(item));
+      if (item.twin) box.appendChild(twinBtn(item));
       if (item.group !== 'collages' && G.styles.length && !C) {
         var picked = has(item.id, 'edit');
         var b = el('button', 'btn ghost' + (picked.length ? ' on' : ''), picked.length ? '✓ Signature edit: ' + picked.map(function (p) { return styleName(p.style); }).join(', ') : 'Make it a signature edit · ' + money(G.prices.edit));
@@ -489,10 +519,10 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
   function show() {
     var item = list[at], stage = $('lbStage'), img = $('lbImg');
     stage.classList.toggle('tall', item.h / item.w > 2.2);
-    img.src = pic(item.kind === 'sample' ? 's' : 'p', item.id); img.alt = label(item);
+    img.src = pic(item.kind === 'sample' ? 's' : 'p', item.id, item.v); img.alt = label(item);
     if (C && list[at + 1]) new Image().src = pic('p', list[at + 1].id);      /* the next one, ready for the swipe */
     stage.scrollTop = 0;
-    $('lbCap').textContent = label(item) + ' · ' + (at + 1) + ' of ' + list.length;
+    $('lbCap').textContent = label(item) + (item.set ? ' · ' + setName(item.set) : '') + ' · ' + (at + 1) + ' of ' + list.length;
     $('lbPrev').hidden = at === 0; $('lbNext').hidden = at === list.length - 1;
     actions();
   }
@@ -595,27 +625,49 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
       $('intro').hidden = false;
       var finals = G.finals.map(function (f) { return Object.assign({ kind: 'final' }, f); });
       [['photos', 'g-photos'], ['collages', 'g-collages'], ['edits', 'g-edits']].forEach(function (g) {
-        var items = finals.filter(function (f) { return f.group === g[0]; });
+        var items = finals.filter(function (f) { return f.group === g[0] && !f.set; });
         var box = $(g[1]); items.forEach(function (it, i) { box.appendChild(tile(it, 'final', i, items)); });
         if (g[0] !== 'photos') $('h-' + g[0]).hidden = box.hidden = !items.length;
       });
       /* 12/14 (G20): finals in any other group get their own section, in the order they first appear, with jump buttons
          (buttons, not #links: the gallery code lives in the page's #hash) */
-      var G_NAMES = { crowd: 'Crowd', reporters: 'Reporters', all: 'All photos' }, known = { photos: 1, collages: 1, edits: 1 }, extra = [];
-      finals.forEach(function (f) { if (!known[f.group] && extra.indexOf(f.group) < 0) extra.push(f.group); });
-      var jumps = el('div', 'jumps');
-      extra.forEach(function (gname) {
-        var items = finals.filter(function (f) { return f.group === gname; });
-        var nm = G_NAMES[gname] || (gname.charAt(0).toUpperCase() + gname.slice(1));
-        var hd = el('h3', 'grp', nm + ' (' + items.length + ')'), box = el('div', 'grid');
-        items.forEach(function (it, i) { box.appendChild(tile(it, 'final', i, items)); });
-        $('mine').insertBefore(hd, $('h-collages')); $('mine').insertBefore(box, $('h-collages'));
-        var jb = el('button', '', nm + ' · ' + items.length); jb.type = 'button';
-        jb.addEventListener('click', function () { hd.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-        jumps.appendChild(jb);
-      });
-      if (extra.length > 1) $('mine').insertBefore(jumps, $('g-photos'));
-      if (finals.some(function (f) { return f.wm; })) $('mine').querySelector('.hint').innerHTML = 'Full quality. Tap a photo, then <b>Save photo</b>.';
+      var G_NAMES = { crowd: 'Crowd', reporters: 'Reporters', all: 'All photos' }, sets = [];
+      function drawGroups(fs, known, put, tag) {                          /* -> the jump buttons, or null when there is only one section */
+        var extra = [], jumps = el('div', 'jumps');
+        fs.forEach(function (f) { if (!known[f.group] && extra.indexOf(f.group) < 0) extra.push(f.group); });
+        extra.forEach(function (gname) {
+          var items = fs.filter(function (f) { return f.group === gname; });
+          var nm = G_NAMES[gname] || (gname.charAt(0).toUpperCase() + gname.slice(1));
+          var hd = el('h3', 'grp', nm + (tag ? ', ' + tag : '') + ' (' + items.length + ')'), box = el('div', 'grid');
+          items.forEach(function (it, i) { it.list = items; box.appendChild(tile(it, 'final', i, items)); });
+          put(hd); put(box);
+          var jb = el('button', '', nm + ' · ' + items.length); jb.type = 'button';
+          jb.addEventListener('click', function () { hd.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+          jumps.appendChild(jb);
+        });
+        return extra.length > 1 ? jumps : null;
+      }
+      var before = function (n) { $('mine').insertBefore(n, $('h-collages')); };
+      var js = drawGroups(finals.filter(function (f) { return !f.set; }), { photos: 1, collages: 1, edits: 1 }, before, '');
+      if (js) $('mine').insertBefore(js, $('g-photos'));
+      finals.forEach(function (f) { if (f.set && sets.indexOf(f.set) < 0) sets.push(f.set); });
+      if (sets.length) {
+        var bar = el('div', 'sets'), row = el('div'), key = function (f) { return f.group + '/' + f.id.replace(/^[a-z]0*/, ''); }, first = {};
+        row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Choose unedited or edited photos'); bar.appendChild(row);
+        if (sets.length > 1) $('mine').insertBefore(bar, $('g-photos'));
+        sets.forEach(function (s) {
+          var fs = finals.filter(function (f) { return f.set === s; }), box = el('div', 'setbox'); box.dataset.set = s;
+          var b = el('button'); b.type = 'button'; b.dataset.set = s;
+          b.appendChild(el('b', '', setName(s) + ' (' + fs.length + ')')); if (SET_NAMES[s]) b.appendChild(el('small', '', SET_NAMES[s][1]));
+          b.addEventListener('click', function () { pickSet(s); }); row.appendChild(b);
+          var j = drawGroups(fs, {}, function (n) { box.appendChild(n); }, setName(s).toLowerCase());
+          if (j) box.insertBefore(j, box.firstChild);
+          before(box);
+          fs.forEach(function (f) { var k = key(f), o = first[k]; if (!o) first[k] = f; else if (!o.twin) { o.twin = f; f.twin = o; } });
+        });
+        pickSet(sets[0]);
+      }
+      if (finals.some(function (f) { return f.wm; })) $('mine').querySelector('.hint').innerHTML = sets.length > 1 ? 'Every photo comes in two versions. Pick <b>Unedited</b> or <b>Edited</b>, tap a photo, then <b>Save photo</b>.' : 'Full quality. Tap a photo, then <b>Save photo</b>.';
       $('mine').hidden = !finals.length;
       if (G.choose && G.extras.length) return startChoose();
       if (G.extras.length || G.styles.length) {
