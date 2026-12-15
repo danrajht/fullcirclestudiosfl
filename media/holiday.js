@@ -12,6 +12,7 @@
   'use strict';
   var ON = true;
   var SALE_ENDS = new Date(2026, 11, 28);              // local midnight starting Dec 28: the sale's last day is Dec 27
+  var FLASH_ENDS = Date.parse('2026-12-18T00:00:00-05:00');   // flash sale (Dan 12/14): $99 Mini through Thu Dec 17; ?flash=over = after
   var q = location.search;
   if (!ON || /[?&]holiday=off\b/.test(q) || window.__fcHoliday) return;
   window.__fcHoliday = true;
@@ -154,8 +155,11 @@
     if (document.querySelector('.price') && !document.querySelector('.price.on-sale')) saleOn = false;   // the sale was switched off early
     if (!saleOn || !nav) return;
     var wrap = document.createElement('div'); wrap.className = 'fc-sale';
-    wrap.innerHTML = '<a href="/#pricing"><span class="fc-flake" aria-hidden="true">&#10052;</span>' +
-      '<span><b>Holiday sale</b>: up to $100 off, ends Dec 27</span><span aria-hidden="true">&rarr;</span></a>';
+    var flash = Date.now() < FLASH_ENDS && !/[?&]flash=over\b/.test(q);
+    wrap.innerHTML = flash
+      ? '<a href="/#mini"><span class="fc-flake" aria-hidden="true">&#9889;</span><span><b>Flash sale</b>: $99 mini sessions, ends Dec 17</span><span aria-hidden="true">&rarr;</span></a>'
+      : '<a href="/#pricing"><span class="fc-flake" aria-hidden="true">&#10052;</span>' +
+        '<span><b>Holiday sale</b>: up to $100 off, ends Dec 27</span><span aria-hidden="true">&rarr;</span></a>';
     nav.parentNode.insertBefore(wrap, nav.nextSibling);
     // the banner scrolls with the page: fade it out as it slides up under the top bar instead of showing through the
     // menu links (Dan 12/7 screenshot), and make it untappable once faded
