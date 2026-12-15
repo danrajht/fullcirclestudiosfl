@@ -30,7 +30,7 @@
     cur = (i + data.length) % data.length;
     var p = data[cur];
     load(pick(p));
-    cap.textContent = (cur + 1) + ' / ' + data.length;
+    cap.textContent = (cur + 1) + ' / ' + data.length + (p.c ? ' · ' + p.c : '');
     var one = data.length < 2; btnP.hidden = one; btnN.hidden = one;
     if (!one) { preload(cur + 1); preload(cur - 1); }
     /* the address bar becomes a share link for this exact photo (…/work/portraits/#p=02-ig01) */
