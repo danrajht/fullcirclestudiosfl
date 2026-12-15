@@ -246,6 +246,20 @@ html.lb-open{overflow:hidden}
 .price .amt s{color:var(--muted);font-size:.55em;margin-right:4px;text-decoration-thickness:2px}
 .price .badge{position:absolute;top:-11px;right:18px;background:var(--accent2);color:var(--bg);font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
 .price.on-sale{border-color:var(--accent2)}
+/* flash sale (Dan 12/14): big first price card + hero box; the page script removes / reverts them at data-flash-until */
+.price.flash{grid-column:1/-1;border:2px solid var(--accent);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,var(--bg2)),var(--bg2) 72%);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 14%,transparent)}
+.price.flash .badge{background:var(--accent);color:var(--on-accent)}
+.price.flash h3{font-size:1.5rem}
+.price.flash .amt{font-size:3.4rem;color:var(--text)}
+.price.flash .ends{margin-top:10px;font-weight:700;color:var(--accent2);font-size:.92rem;letter-spacing:.04em}
+.price.flash .btn{margin-top:16px;align-self:flex-start}
+@media (min-width:1000px){.price.flash{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"amt h3 btn" "amt p btn" "amt ends btn";align-items:center;column-gap:40px;padding:30px 36px}
+.price.flash h3{grid-area:h3;align-self:end;margin:0}.price.flash .amt{grid-area:amt;margin:0;font-size:4rem}.price.flash p{grid-area:p}
+.price.flash .ends{grid-area:ends;align-self:start;margin-top:4px}.price.flash .btn{grid-area:btn;margin:0;align-self:center;font-size:1.05rem;padding:14px 26px}}
+.flash-strip{display:inline-flex;align-items:center;gap:6px 12px;flex-wrap:wrap;max-width:min(100%,30rem);margin:0 0 22px;padding:10px 16px;border-radius:14px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 20%,transparent);font-size:.98rem;color:var(--text)}
+.flash-strip b{color:var(--accent2);letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+.flash-strip strong{font-size:1.12rem}
+.flash-strip:hover{filter:brightness(1.12)}
 .price .samples{margin-top:auto;padding-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center}
 .price .samples img{aspect-ratio:1;object-fit:cover;border-radius:8px;width:100%}
 .price .samples span{grid-column:1/-1;font-size:.85rem;font-weight:600;color:var(--accent2)}
@@ -271,6 +285,20 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);color:va
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
 textarea{min-height:110px;resize:vertical}
 @media (max-width:640px){form{grid-template-columns:1fr;padding:20px}}
+/* 12/8 booking form -> Dan (studio server on Ginska); thank-you panel; Instagram fallback */
+#bookform[hidden],#booked[hidden]{display:none}
+.hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
+.book-send{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.book-send .btn[disabled]{opacity:.6;cursor:default}
+#bookmsg{font-size:.92rem;color:var(--muted)}
+#bookmsg.bad{color:var(--accent2)}
+#bookmsg a{color:var(--accent2);text-decoration:underline;text-underline-offset:3px}
+.booked{background:var(--card);border:1px solid var(--accent2);border-radius:20px;padding:28px;outline:0}
+.booked h3{font-family:"Archivo Black",Inter,sans-serif;font-size:1.5rem;line-height:1.15;margin:0 0 10px}
+.booked p{color:var(--text);opacity:.88;margin:0 0 12px;max-width:56ch}
+.booked .btn{margin:6px 0 4px}
+.booked .again{background:none;border:0;padding:6px 0;color:var(--muted);font:inherit;font-size:.9rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:block;margin-top:10px}
+@media (max-width:640px){.booked{padding:22px}.booked h3{font-size:1.3rem}}
 
 footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted);font-size:.88rem}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px 28px;flex-wrap:wrap}
@@ -291,7 +319,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <main>
 <section class="g-head"><div class="wrap">
   <a class="back" href="../../#work">← All work</a>
-  <div class="eyebrow">Gallery · 5 photos</div>
+  <div class="eyebrow">Gallery · 4 photos</div>
   <h1>Passport + Headshots</h1>
   <p>Clean passport and ID photos, plus headshots for LinkedIn, résumés and auditions.</p>
   <a href="../../#book" class="btn">Book a session →</a>
@@ -299,11 +327,10 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 
 <section class="g-body"><div class="wrap">
   <div class="g-grid">
-    <button class="ph" type="button" data-i="0" data-b="01-serge-6385" aria-label="Open photo 1 of 5"><img src="t/01-serge-6385-600.jpg" srcset="t/01-serge-6385-600.jpg 600w, t/01-serge-6385-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Headshot against a white background by Full Circle Studios (1 of 5)" loading="eager" decoding="async"></button>
-    <button class="ph" type="button" data-i="1" data-b="02-sebastian-6052" aria-label="Open photo 2 of 5"><img src="t/02-sebastian-6052-600.jpg" srcset="t/02-sebastian-6052-600.jpg 600w, t/02-sebastian-6052-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Headshot against a white background by Full Circle Studios (2 of 5)" loading="eager" decoding="async"></button>
-    <button class="ph" type="button" data-i="2" data-b="03-serge-6387" aria-label="Open photo 3 of 5"><img src="t/03-serge-6387-600.jpg" srcset="t/03-serge-6387-600.jpg 600w, t/03-serge-6387-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Headshot against a white background by Full Circle Studios (3 of 5)" loading="eager" decoding="async"></button>
-    <button class="ph" type="button" data-i="3" data-b="04-sebastian-6052-passport-2x2" aria-label="Open photo 4 of 5"><img src="t/04-sebastian-6052-passport-2x2-600.jpg" srcset="t/04-sebastian-6052-passport-2x2-600.jpg 600w, t/04-sebastian-6052-passport-2x2-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Headshot against a white background by Full Circle Studios (4 of 5)" loading="lazy" decoding="async"></button>
-    <button class="ph" type="button" data-i="4" data-b="05-serge-6377" aria-label="Open photo 5 of 5"><img src="t/05-serge-6377-600.jpg" srcset="t/05-serge-6377-600.jpg 600w, t/05-serge-6377-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Headshot against a white background by Full Circle Studios (5 of 5)" loading="lazy" decoding="async"></button>
+    <button class="ph" type="button" data-i="0" data-b="01-serge-6385" aria-label="Open photo 1 of 4"><img src="t/01-serge-6385-600.jpg" srcset="t/01-serge-6385-600.jpg 600w, t/01-serge-6385-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Headshot against a white background by Full Circle Studios (1 of 4)" loading="eager" decoding="async"></button>
+    <button class="ph" type="button" data-i="1" data-b="02-sebastian-6052" aria-label="Open photo 2 of 4"><img src="t/02-sebastian-6052-600.jpg" srcset="t/02-sebastian-6052-600.jpg 600w, t/02-sebastian-6052-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Headshot against a white background by Full Circle Studios (2 of 4)" loading="eager" decoding="async"></button>
+    <button class="ph" type="button" data-i="2" data-b="03-serge-6387" aria-label="Open photo 3 of 4"><img src="t/03-serge-6387-600.jpg" srcset="t/03-serge-6387-600.jpg 600w, t/03-serge-6387-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Headshot against a white background by Full Circle Studios (3 of 4)" loading="eager" decoding="async"></button>
+    <button class="ph" type="button" data-i="3" data-b="04-sebastian-6052-passport-2x2" aria-label="Open photo 4 of 4"><img src="t/04-sebastian-6052-passport-2x2-600.jpg" srcset="t/04-sebastian-6052-passport-2x2-600.jpg 600w, t/04-sebastian-6052-passport-2x2-1000.jpg 1000w" sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw" alt="Headshot against a white background by Full Circle Studios (4 of 4)" loading="lazy" decoding="async"></button>
   </div>
 </div></section>
 </main>
@@ -320,7 +347,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   <span><a href="https://www.instagram.com/kodak_dann/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.youtube.com/@kodakdann" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.tiktok.com/@kodak_dann" target="_blank" rel="noopener">TikTok</a></span>
 </div></footer>
 
-<script type="application/json" id="photos">[{"b":"01-serge-6385","l":"l/01-serge-6385.jpg","t":"t/01-serge-6385-1000.jpg","w":2000,"h":1502,"alt":"Headshot against a white background by Full Circle Studios (1 of 5)"},{"b":"02-sebastian-6052","l":"l/02-sebastian-6052.jpg","t":"t/02-sebastian-6052-1000.jpg","w":2000,"h":1502,"alt":"Headshot against a white background by Full Circle Studios (2 of 5)"},{"b":"03-serge-6387","l":"l/03-serge-6387.jpg","t":"t/03-serge-6387-1000.jpg","w":2000,"h":1502,"alt":"Headshot against a white background by Full Circle Studios (3 of 5)"},{"b":"04-sebastian-6052-passport-2x2","l":"l/04-sebastian-6052-passport-2x2.jpg","t":"t/04-sebastian-6052-passport-2x2-1000.jpg","w":1200,"h":1200,"alt":"Headshot against a white background by Full Circle Studios (4 of 5)"},{"b":"05-serge-6377","l":"l/05-serge-6377.jpg","t":"t/05-serge-6377-1000.jpg","w":2000,"h":1502,"alt":"Headshot against a white background by Full Circle Studios (5 of 5)"}]</script>
+<script type="application/json" id="photos">[{"b":"01-serge-6385","l":"l/01-serge-6385.jpg","t":"t/01-serge-6385-1000.jpg","w":2000,"h":1502,"alt":"Headshot against a white background by Full Circle Studios (1 of 4)"},{"b":"02-sebastian-6052","l":"l/02-sebastian-6052.jpg","t":"t/02-sebastian-6052-1000.jpg","w":2000,"h":1502,"alt":"Headshot against a white background by Full Circle Studios (2 of 4)"},{"b":"03-serge-6387","l":"l/03-serge-6387.jpg","t":"t/03-serge-6387-1000.jpg","w":2000,"h":1502,"alt":"Headshot against a white background by Full Circle Studios (3 of 4)"},{"b":"04-sebastian-6052-passport-2x2","l":"l/04-sebastian-6052-passport-2x2.jpg","t":"t/04-sebastian-6052-passport-2x2-1000.jpg","w":1200,"h":1200,"alt":"Headshot against a white background by Full Circle Studios (4 of 4)"}]</script>
 <script src="../gallery.js" defer></script>
 <script src="../reviews.js" defer></script>
 <script src="../../media/holiday.js?v=2" defer></script>
