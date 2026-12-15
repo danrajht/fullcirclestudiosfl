@@ -601,7 +601,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
       });
       /* 12/14 (G20): finals in any other group get their own section, in the order they first appear, with jump buttons
          (buttons, not #links: the gallery code lives in the page's #hash) */
-      var G_NAMES = { crowd: 'Crowd', reporters: 'Reporters' }, known = { photos: 1, collages: 1, edits: 1 }, extra = [];
+      var G_NAMES = { crowd: 'Crowd', reporters: 'Reporters', all: 'All photos' }, known = { photos: 1, collages: 1, edits: 1 }, extra = [];
       finals.forEach(function (f) { if (!known[f.group] && extra.indexOf(f.group) < 0) extra.push(f.group); });
       var jumps = el('div', 'jumps');
       extra.forEach(function (gname) {
