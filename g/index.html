@@ -33,6 +33,10 @@ h3{font-size:1.05rem;margin:28px 0 10px}
 .note{color:var(--text);opacity:.88;max-width:62ch;margin:12px 0 4px}
 .until{color:var(--muted);font-size:.9rem;margin:6px 0 0}
 .hint{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+.jumps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.jumps button{background:var(--card);border:1px solid var(--line);color:var(--text);font:inherit;font-weight:600;font-size:.9rem;padding:9px 16px;border-radius:999px;cursor:pointer}
+.jumps button:hover{border-color:var(--accent2)}
+h3.grp{scroll-margin-top:84px}
 .state{margin:80px auto;max-width:520px;text-align:center;color:var(--muted)}
 .state h1{color:var(--text);font-size:1.6rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;padding:12px 20px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;min-height:46px}
@@ -279,6 +283,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     if (item.group === 'photos') return 'Photo ' + item.id.replace(/^f0?/, '');
     if (item.group === 'collages') return 'Collage ' + item.id.slice(1);
     if (item.group === 'edits') return item.label || 'Signature edit';
+    if (item.kind === 'final') return 'Photo ' + item.id.replace(/^f0*/, '');   /* other groups (12/14: crowd, reporters) */
     return (C ? 'Photo ' : 'Preview ') + item.id.replace(/^x0*/, '');
   }
 
@@ -594,6 +599,23 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
         var box = $(g[1]); items.forEach(function (it, i) { box.appendChild(tile(it, 'final', i, items)); });
         if (g[0] !== 'photos') $('h-' + g[0]).hidden = box.hidden = !items.length;
       });
+      /* 12/14 (G20): finals in any other group get their own section, in the order they first appear, with jump buttons
+         (buttons, not #links: the gallery code lives in the page's #hash) */
+      var G_NAMES = { crowd: 'Crowd', reporters: 'Reporters' }, known = { photos: 1, collages: 1, edits: 1 }, extra = [];
+      finals.forEach(function (f) { if (!known[f.group] && extra.indexOf(f.group) < 0) extra.push(f.group); });
+      var jumps = el('div', 'jumps');
+      extra.forEach(function (gname) {
+        var items = finals.filter(function (f) { return f.group === gname; });
+        var nm = G_NAMES[gname] || (gname.charAt(0).toUpperCase() + gname.slice(1));
+        var hd = el('h3', 'grp', nm + ' (' + items.length + ')'), box = el('div', 'grid');
+        items.forEach(function (it, i) { box.appendChild(tile(it, 'final', i, items)); });
+        $('mine').insertBefore(hd, $('h-collages')); $('mine').insertBefore(box, $('h-collages'));
+        var jb = el('button', '', nm + ' · ' + items.length); jb.type = 'button';
+        jb.addEventListener('click', function () { hd.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+        jumps.appendChild(jb);
+      });
+      if (extra.length > 1) $('mine').insertBefore(jumps, $('g-photos'));
+      if (finals.some(function (f) { return f.wm; })) $('mine').querySelector('.hint').innerHTML = 'Full quality. Tap a photo, then <b>Save photo</b>.';
       $('mine').hidden = !finals.length;
       if (G.choose && G.extras.length) return startChoose();
       if (G.extras.length || G.styles.length) {
