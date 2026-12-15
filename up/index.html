@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060c">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Send a video | Full Circle Studios</title>
+<link rel="icon" href="../media/icon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../media/icon-180.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- An editor's private upload page (12/15). Found by the long code after # in the link Dan sends. The file goes straight from
+     this device to private storage, in pieces, untouched. Nothing about a client or a key is in this page. -->
+<style>
+:root{--bg:#04060c;--bg2:#08101f;--card:#0c1630;--line:#1a2950;--text:#edf1fa;--muted:#8d9bbb;--accent:#2d6bff;--accent2:#a9bde6;--on-accent:#fff;--ok:#4cc38a;--warn:#ffb347}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+a{color:var(--accent2)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+nav{position:fixed;top:0;left:0;right:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px;max-width:1180px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-family:"Archivo Black",Inter,sans-serif;font-size:1rem;letter-spacing:.04em}
+.ring{width:34px;height:34px;border-radius:50%}
+.pill{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap}
+main.wrap{padding-top:84px}
+h1{font-family:"Archivo Black",Inter,sans-serif;font-size:clamp(1.9rem,6vw,3rem);line-height:1.05;margin:34px 0 8px;text-transform:uppercase}
+h2{font-family:"Archivo Black",Inter,sans-serif;font-size:clamp(1.2rem,4vw,1.6rem);margin:40px 0 10px;text-transform:uppercase}
+.sub{color:var(--accent2);font-weight:600;margin:0 0 20px}
+.hint{color:var(--muted);margin:8px 0 0;font-size:.95rem}
+.state{margin:80px auto;max-width:520px;text-align:center;color:var(--muted)}
+.state h1{color:var(--text);font-size:1.6rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;padding:12px 20px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;min-height:46px;touch-action:manipulation}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.wide{width:100%;min-height:54px;font-size:1.05rem;margin-top:14px}
+.btn[disabled]{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend,label.lab{display:block;font-size:.85rem;color:var(--muted);margin:0 0 6px;padding:0}
+.who{display:flex;flex-wrap:wrap;gap:8px}
+.who label{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 16px;min-height:48px;cursor:pointer;font-weight:600}
+.who label:has(input:checked){border-color:var(--accent)}
+.drop{display:block;width:100%;background:var(--bg2);border:2px dashed var(--line);border-radius:18px;padding:34px 18px;text-align:center;color:var(--text);font:inherit;cursor:pointer}
+.drop b{display:block;font-size:1.15rem}
+.drop span{color:var(--muted);font-size:.92rem}
+.drop.over,.drop:hover{border-color:var(--accent)}
+.job{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.job .top{display:flex;gap:12px;align-items:flex-start}
+.job .name{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.job .name small{display:block;color:var(--muted);font-weight:500}
+.x{flex:none;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;width:44px;height:44px;font-size:1.1rem;cursor:pointer}
+input[type=text],textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px;font:inherit;font-size:16px}
+textarea{min-height:64px;resize:vertical}
+.job label.lab{margin-top:12px}
+.bar{height:10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.job.ok .bar i{background:var(--ok)}
+.line{margin-top:8px;font-size:.95rem;color:var(--muted)}
+.line.bad,.warn{color:var(--warn)}.line.good{color:var(--ok)}
+.warn{font-size:.95rem;margin-top:8px}
+.sent{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:12px 0}
+.sent:first-child{border-top:0}
+.sent b{display:block;overflow-wrap:anywhere}
+.sent small{color:var(--muted)}
+.sent em{font-style:normal;font-weight:600;font-size:.92rem;text-align:right;color:var(--accent2);max-width:48%}
+.sent em.ok{color:var(--ok)}.sent em.ch{color:var(--warn)}
+.said{background:var(--bg2);border-radius:10px;padding:8px 12px;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 60px;color:var(--muted);font-size:.88rem}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a href="../" class="logo"><img class="ring" src="../media/fc-badge.png" alt="" width="34" height="34">FULL CIRCLE STUDIOS</a>
+  <span class="pill">Uploads</span>
+</div></nav>
+<main class="wrap">
+  <div id="state" class="state" role="status"><p>Opening your page…</p></div>
+  <section id="main" hidden>
+    <h1 id="hi"></h1>
+    <p class="sub">Full quality goes up exactly as you made it. The client only sees a watermarked copy.</p>
+    <fieldset id="whoBox"><legend>Who is it for?</legend><div class="who" id="who"></div></fieldset>
+    <button class="drop" id="drop" type="button"><b>Choose your video</b><span>.mp4 or .mov, up to 8 GB. You can pick more than one.</span></button>
+    <input type="file" id="file" accept=".mp4,.mov,.m4v,video/mp4,video/quicktime" multiple hidden>
+    <p class="hint" id="iosTip" hidden><b>On iPhone, pick “Choose Files”, not “Photo Library”.</b> Photos can shrink a video before it sends. Save it to Files first (Share, then Save to Files).</p>
+    <div id="jobs"></div>
+    <button class="btn wide" id="go" type="button" hidden>Send</button>
+    <p class="hint" id="stay" hidden>Keep this page open until it says “Uploaded”. If it gets cut off, pick the same file again and it carries on where it stopped.</p>
+    <section id="mineBox" hidden><h2>What you sent</h2><div id="mine"></div></section>
+  </section>
+</main>
+<footer><div class="wrap">This page is private: it only works with your link. © 2026 Full Circle Studios · <a href="https://ig.me/m/kodak_dann" target="_blank" rel="noopener">DM Dan</a></div></footer>
+<script>
+(function () {
+  'use strict';
+  var STUDIO = 'https://studio.tail13bfae.ts.net';
+  var qs = new URLSearchParams(location.search).get('studio');
+  if (qs && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^http:\/\/127\.0\.0\.1:\d+$/.test(qs)) STUDIO = qs;   /* local tests only */
+  var code = (location.hash || '').replace(/^#/, '').trim();
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  var nap = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var ios = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var ME = null, jobs = [], busy = false, lock = null, MAX = 8 * Math.pow(1024, 3), WORKERS = 4, drawn = '';
+
+  function state(head, text) { var s = $('state'); s.textContent = ''; s.hidden = false; $('main').hidden = true; s.appendChild(el('h1', '', head)); s.appendChild(el('p', '', text)); }
+  if (!/^[A-Za-z0-9_\-]{22,64}$/.test(code)) { state('This page needs your link', 'Open the link Dan sent you (it ends with a long code).'); return; }
+
+  function size(n) { return n >= 1073741824 ? (n / 1073741824).toFixed(1) + ' GB' : Math.max(1, Math.round(n / 1048576)) + ' MB'; }
+  function left(s) { return s < 60 ? 'under a minute left' : s < 3600 ? Math.round(s / 60) + ' min left' : Math.floor(s / 3600) + ' h ' + Math.round(s % 3600 / 60) + ' min left'; }
+  function when(a) { var d = new Date(a); return isNaN(d) ? '' : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+
+  function Stop(msg, code) { this.message = msg; this.code = code || 0; }
+  /* one call to the studio; a busy or unreachable server is tried again, a real "no" is not */
+  function api(path, body, tries) {
+    return fetch(STUDIO + '/api/up/' + encodeURIComponent(code) + path, { method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 200) return d;
+        throw new Stop(d.error || 'The studio said ' + r.status + '.', r.status);
+      }); }, function () { throw new Stop('Can’t reach the studio. Check your connection.', 0); })
+      .catch(function (e) {
+        if (tries > 0 && (e.code === 0 || e.code === 429 || e.code >= 500)) return nap(e.code === 429 ? 8000 : 2500).then(function () { return api(path, body, tries - 1); });
+        throw e;
+      });
+  }
+
+  /* ---------- picking ---------- */
+  function memo(f) { return 'fcs-up-' + code.slice(0, 8) + '-' + [f.name, f.size, f.lastModified].join('|'); }
+  function recall(f) { try { return JSON.parse(localStorage.getItem(memo(f)) || 'null'); } catch (e) { return null; } }
+  function keep(f, v) { try { if (v) localStorage.setItem(memo(f), JSON.stringify(v)); else localStorage.removeItem(memo(f)); } catch (e) {} }
+
+  function look(job) {                                       /* how big is the picture? (some files can't be read here: then we say nothing) */
+    var v = document.createElement('video'), u = URL.createObjectURL(job.f), end = function () { URL.revokeObjectURL(u); v.removeAttribute('src'); };
+    v.preload = 'metadata'; v.muted = true;
+    v.onloadedmetadata = function () {
+      var w = v.videoWidth, h = v.videoHeight, s = Math.min(w, h); end();
+      if (!s) return;
+      job.dim.textContent = size(job.f.size) + ' · ' + (s >= 2000 ? '4K' : s >= 1400 ? '1440p' : s >= 1000 ? '1080p' : s + 'p') + ' (' + w + '×' + h + ')';
+      if (s < 2000) { job.warn.hidden = false; job.warn.textContent = 'This file isn’t 4K. If you exported in 4K, pick that file instead' + (ios ? ' (from Files, not Photos)' : '') + '. Otherwise it’s fine to send.'; }
+    };
+    v.onerror = end; v.src = u;
+  }
+  function add(files) {
+    [].forEach.call(files, function (f) {
+      if (jobs.some(function (j) { return j.f.name === f.name && j.f.size === f.size && j.st !== 'ok' && j.st !== 'gone'; })) return;
+      var j = { f: f, st: 'new', xhr: [] }, b = el('div', 'job'), top = el('div', 'top'), nm = el('div', 'name', f.name), x = el('button', 'x', '✕');
+      j.box = b; j.dim = el('small', '', size(f.size)); nm.appendChild(j.dim); top.appendChild(nm);
+      x.type = 'button'; x.setAttribute('aria-label', 'Take off ' + f.name); x.addEventListener('click', function () { drop(j); }); j.x = x; top.appendChild(x); b.appendChild(top);
+      j.warn = el('div', 'warn'); j.warn.hidden = true; b.appendChild(j.warn);
+      var bad = !/\.(mp4|mov|m4v)$/i.test(f.name) ? 'This isn’t an .mp4 or .mov. Export it as one of those.' : f.size > MAX ? 'This is over 8 GB, the most you can send.' : !f.size ? 'This file is empty.' : '';
+      if (bad) { j.st = 'bad'; j.warn.hidden = false; j.warn.textContent = bad; }
+      else {
+        j.form = el('div'); var id = 't' + Math.random().toString(36).slice(2);
+        var l1 = el('label', 'lab', 'Name the client sees'), t = el('input'); t.type = 'text'; t.maxLength = 60; t.id = id; l1.htmlFor = id; t.value = f.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ').slice(0, 60);
+        var l2 = el('label', 'lab', 'Note for Dan (optional)'), n = el('textarea'); n.maxLength = 500; n.id = id + 'n'; l2.htmlFor = n.id;
+        j.title = t; j.note = n; [l1, t, l2, n].forEach(function (e) { j.form.appendChild(e); }); b.appendChild(j.form);
+        j.bar = el('div', 'bar'); j.fill = el('i'); j.bar.appendChild(j.fill); j.bar.hidden = true; j.bar.setAttribute('role', 'progressbar'); b.appendChild(j.bar);
+        j.line = el('div', 'line'); j.line.setAttribute('role', 'status'); b.appendChild(j.line);
+        if (recall(f)) j.line.textContent = 'You started this one before. Tap Send and it carries on where it stopped.';
+        look(j);
+      }
+      jobs.push(j); $('jobs').appendChild(b);
+    });
+    paint();
+  }
+  function drop(j) {
+    if (j.st === 'up' && !confirm('Stop this upload?')) return;
+    var id = j.id; j.st = 'gone'; j.xhr.forEach(function (x) { x.abort(); }); j.box.remove(); keep(j.f, null);
+    if (id && !j.sent) api('/cancel', { id: id }, 1).catch(function () {});
+    paint();
+  }
+  function paint() {
+    var n = jobs.filter(function (j) { return j.st === 'new' || j.st === 'err'; }).length, up = jobs.some(function (j) { return j.st === 'up'; });
+    $('go').hidden = !n && !up; $('go').disabled = up; $('go').textContent = up ? 'Sending…' : n > 1 ? 'Send ' + n + ' videos' : jobs.some(function (j) { return j.st === 'err'; }) ? 'Try again' : 'Send';
+    $('stay').hidden = !up;
+  }
+  $('drop').addEventListener('click', function () { $('file').click(); });
+  $('file').addEventListener('change', function () { add(this.files); this.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (k) { document.addEventListener(k, function (e) { e.preventDefault(); $('drop').classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (k) { document.addEventListener(k, function (e) { e.preventDefault(); $('drop').classList.remove('over'); }); });
+  document.addEventListener('drop', function (e) { if (ME && e.dataTransfer && e.dataTransfer.files.length) add(e.dataTransfer.files); });
+  window.addEventListener('beforeunload', function (e) { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- sending ---------- */
+  function say(j, t, k) { j.line.textContent = t; j.line.className = 'line' + (k ? ' ' + k : ''); }
+  function awake(on) {
+    if (on && navigator.wakeLock && !lock) navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); }).catch(function () {});
+    if (!on && lock) { lock.release().catch(function () {}); lock = null; }
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && busy) awake(true); });
+
+  async function until(j, test, secs) {                       /* ask the studio until test(answer) is true */
+    var t0 = Date.now(), wait = 700;
+    while (true) {
+      if (j.st === 'gone') throw new Stop('gone');
+      var u = await api('/u/' + j.id, null, 20);
+      if (u.state === 'no') { keep(j.f, null); throw new Stop(u.words || 'That didn’t work. Try again.', 400); }
+      if (test(u)) return u;
+      if (Date.now() - t0 > secs * 1000) throw new Stop('The studio isn’t answering right now. Your upload is saved: tap Try again in a few minutes.');
+      await nap(wait); wait = Math.min(4000, wait * 1.4);
+    }
+  }
+  function putPart(j, n, url, from, to) {
+    return new Promise(function (ok, no) {
+      var x = new XMLHttpRequest(), dead = 0, kick = function () { clearTimeout(dead); dead = setTimeout(function () { x.abort(); }, 90000); };
+      x.open('PUT', url); x.upload.onprogress = function (e) { kick(); j.part[n] = e.loaded; };
+      x.onload = function () { clearTimeout(dead); x.status === 200 ? ok() : no(new Stop('part ' + n, x.status)); };
+      x.onerror = x.onabort = function () { clearTimeout(dead); no(new Stop('part ' + n, 0)); };
+      j.xhr.push(x); kick(); x.send(j.f.slice(from, to));
+    }).finally(function () { j.xhr = j.xhr.filter(function (x) { return x.readyState !== 4; }); });
+  }
+  async function parts(j, u) {
+    var todo = Object.keys(u.urls).map(Number).filter(function (n) { return !j.done[n]; }).sort(function (a, b) { return a - b; }), urls = u.urls, fresh = null, failed = null;
+    Object.keys(u.urls).forEach(function (n) { if (j.done[n]) j.part[n] = len(n); });
+    function len(n) { return Math.min(j.f.size, n * u.part) - (n - 1) * u.part; }
+    async function worker() {
+      while (todo.length && !failed) {
+        var n = todo.shift(), tries = 0;
+        while (true) {
+          if (j.st === 'gone') throw failed = new Stop('gone');
+          try { await putPart(j, n, urls[n], (n - 1) * u.part, Math.min(j.f.size, n * u.part)); break; }
+          catch (e) {
+            j.part[n] = 0;
+            if (j.st === 'gone') throw failed = new Stop('gone');
+            if (e.code === 403 && tries < 3) {                 /* the address ran out: get new ones (once for everybody) */
+              fresh = fresh || api('/u/' + j.id, null, 20).then(function (v) { if (v.urls) urls = Object.assign({}, urls, v.urls); fresh = null; });
+              await fresh;
+            }
+            if (++tries > 40) throw failed = new Stop('The connection keeps dropping. Your upload is saved: tap Try again.');
+            if (!navigator.onLine) { j.off = true; await new Promise(function (r) { window.addEventListener('online', r, { once: true }); setTimeout(r, 30000); }); j.off = false; }
+            else await nap(Math.min(20000, 800 * Math.pow(1.6, tries)));
+          }
+        }
+        j.done[n] = 1; j.part[n] = len(n); keep(j.f, { id: j.id, done: Object.keys(j.done).map(Number) });
+      }
+    }
+    var ws = []; for (var i = 0; i < Math.min(WORKERS, todo.length); i++) ws.push(worker());
+    await Promise.all(ws);
+  }
+  function meter(j) {
+    var log = [], t = setInterval(function () {
+      if (j.st !== 'up') return clearInterval(t);
+      var got = Math.min(j.f.size, Object.keys(j.part).reduce(function (s, k) { return s + j.part[k]; }, 0)), now = Date.now(), pc = Math.floor(got / j.f.size * 100);
+      j.fill.style.width = pc + '%'; j.bar.setAttribute('aria-valuenow', pc);
+      if (j.phase !== 'parts') return;
+      log.push([now, got]); while (log.length > 2 && now - log[0][0] > 12000) log.shift();
+      var a = log[0], sp = (got - a[1]) / Math.max(1, now - a[0]) * 1000;
+      say(j, j.off ? 'No connection. It carries on by itself when you’re back.' : pc + '% of ' + size(j.f.size) + (sp > 20000 && now - a[0] > 2500 ? ' · ' + (sp / 1048576).toFixed(1) + ' MB/s · ' + left((j.f.size - got) / sp) : ''));
+    }, 500);
+    return t;
+  }
+  async function send(j, g) {
+    j.st = 'up'; j.part = {}; j.done = {}; j.form.hidden = true; j.bar.hidden = false; j.phase = 'start'; paint(); say(j, 'Getting ready…');
+    var t = meter(j);
+    try {
+      var old = recall(j.f), u = null;
+      if (old && old.id) {
+        j.id = old.id;
+        try { u = await api('/u/' + j.id, null, 6); } catch (e) { if (e.code !== 404) throw e; }
+        if (u && u.state === 'uploading') (old.done || []).forEach(function (n) { j.done[n] = 1; });
+        else if (u && /^(checking|queued|making|ready)$/.test(u.state)) { keep(j.f, null); return finish(j); }
+        else { u = null; keep(j.f, null); }
+      }
+      if (!u) {
+        var s = await api('/start', { gallery: g, name: j.f.name, size: j.f.size, title: j.title.value, note: j.note.value }, 3);
+        j.id = s.id; keep(j.f, { id: j.id, done: [] });
+        u = await until(j, function (a) { return a.state === 'uploading'; }, 120);
+      }
+      for (var round = 0; ; round++) {
+        j.phase = 'parts'; await parts(j, u); j.phase = 'check'; say(j, 'Checking every piece arrived…');
+        var mark = u.signed; await api('/done', { id: j.id }, 20);
+        u = await until(j, function (a) { return a.state !== 'uploading' || (a.missing && a.signed !== mark); }, 240);
+        if (u.state !== 'uploading') break;
+        if (round > 3) throw new Stop('Some pieces keep getting lost. Tap Try again.');
+        u.missing.forEach(function (n) { delete j.done[n]; j.part[n] = 0; });
+      }
+      if (u.state === 'canceled') throw new Stop('This upload was canceled. Tap Try again to start over.');
+      if (u.state === 'failed') throw new Stop('Something went wrong on our side. Dan knows.');
+      keep(j.f, null); finish(j);
+    } catch (e) {
+      if (j.st === 'gone') return;
+      j.st = 'err'; j.form.hidden = false; say(j, e.message || 'That didn’t work. Try again.', 'bad');
+      if (!(e instanceof Stop)) throw e;
+    } finally { clearInterval(t); paint(); }
+  }
+  function finish(j) { j.sent = true; j.st = 'ok'; j.box.classList.add('ok'); j.fill.style.width = '100%'; say(j, 'Uploaded. The watermark goes on next, then Dan checks it and shows the client.', 'good'); j.x.setAttribute('aria-label', 'Hide'); }
+  $('go').addEventListener('click', async function () {
+    var pick = document.querySelector('#who input:checked'); if (busy) return;
+    if (!pick) { $('who').querySelector('input').focus(); $('whoBox').scrollIntoView({ block: 'center' }); return alert('Pick who it’s for first.'); }
+    busy = true; awake(true);
+    try { for (var i = 0; i < jobs.length; i++) if (jobs[i].st === 'new' || jobs[i].st === 'err') await send(jobs[i], pick.value); }
+    finally { busy = false; awake(false); paint(); refresh(); }
+  });
+
+  /* ---------- what you sent ---------- */
+  function draw() {
+    var sig = JSON.stringify(ME.videos); if (sig === drawn) return; drawn = sig;
+    var box = $('mine'); box.textContent = ''; $('mineBox').hidden = !ME.videos.length;
+    ME.videos.forEach(function (v) {
+      var d = el('div', 'sent'), a = el('div'), w = el('em', /approved/.test(v.words) ? 'ok' : /change|wrong/.test(v.words) ? 'ch' : '', v.words);
+      a.style.minWidth = 0; a.appendChild(el('b', '', v.title)); a.appendChild(el('small', '', [v.gallery, when(v.at), size(v.size)].filter(Boolean).join(' · ')));
+      if (v.note) a.appendChild(el('div', 'said', v.note)); d.appendChild(a); d.appendChild(w); box.appendChild(d);
+    });
+  }
+  function refresh() { return api('', null, 0).then(function (d) { ME = d; draw(); }).catch(function () {}); }
+  setInterval(function () { if (ME && !document.hidden) refresh(); }, 15000);
+
+  api('', null, 2).then(function (d) {
+    ME = d;
+    if (!d.galleries.length || !d.ready) return state('Not open yet', d.ready ? 'There’s no client to send to right now. Ask Dan.' : 'Uploads aren’t set up yet. Dan is on it.');
+    $('state').hidden = true; $('main').hidden = false; $('hi').textContent = 'Hi ' + d.name; $('iosTip').hidden = !ios;
+    d.galleries.forEach(function (g, i) {
+      var l = el('label'), r = el('input'); r.type = 'radio'; r.name = 'g'; r.value = g.id; r.checked = d.galleries.length === 1; l.appendChild(r); l.appendChild(el('span', '', g.title)); $('who').appendChild(l);
+    });
+    draw();
+  }).catch(function (e) { state(e.code === 404 ? 'This link isn’t right' : 'Can’t open your page', e.message); });
+})();
+</script>
+</body>
+</html>

@@ -135,6 +135,32 @@ button{touch-action:manipulation}
 .mini button{position:absolute;right:-4px;top:-4px;width:40px;height:40px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .mini button i{font-style:normal;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-size:.85rem;display:flex;align-items:center;justify-content:center}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:1020;background:var(--text);color:#06101f;font-weight:600;border-radius:14px;padding:11px 16px;width:max-content;max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+/* videos (12/15): watermarked until Dan marks them paid */
+.vids{display:flex;flex-wrap:wrap;gap:28px 24px;align-items:flex-start}
+.vid{width:min(100%,420px);scroll-margin-top:84px}
+.vid.wide{width:min(100%,720px)}
+.vid h3{margin:0 0 10px;overflow-wrap:anywhere}
+.vbox{position:relative;width:100%;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.vbox video,.vbox .vplay,.vbox .vplay img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vbox video{object-fit:contain;background:#000}
+.vplay{border:0;padding:0;background:none;cursor:pointer}
+.vplay img{object-fit:cover}
+.vplay i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(4,6,12,.72);border:2px solid #fff;display:flex;align-items:center;justify-content:center}
+.vplay i:after{content:"";border-left:24px solid #fff;border-top:15px solid transparent;border-bottom:15px solid transparent;margin-left:7px}
+.vplay span{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.66);color:#fff;font-weight:700;font-size:.8rem;border-radius:999px;padding:4px 10px}
+.vplay:focus-visible{outline:3px solid var(--accent2);outline-offset:-3px}
+.vq{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:.9rem;flex-wrap:wrap}
+.vq button{background:var(--card);border:1px solid var(--line);color:var(--text);font:inherit;font-weight:700;border-radius:999px;padding:7px 16px;min-height:44px;cursor:pointer}
+.vq button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.vslow{color:var(--warn);margin:8px 0 0;font-size:.92rem}
+.vask{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
+.vask p{margin:0}
+.vask .row{margin-top:10px}
+.vask.ok{border-color:var(--ok)}
+.vask label{margin-top:10px}
+.vpaid{background:var(--card);border:1px solid var(--ok);border-radius:16px;padding:14px 16px;margin-top:12px}
+.vpaid .btn{width:100%}
+.vpaid p{margin:10px 0 0;color:var(--muted);font-size:.88rem}
 footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;color:var(--muted);font-size:.88rem}
 </style>
 </head>
@@ -150,6 +176,12 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     <p class="sub" id="sub"></p>
     <p class="note" id="note"></p>
     <p class="until" id="until"></p>
+    <div class="jumps" id="v-jumps" style="margin-top:16px" hidden></div>
+  </section>
+  <section id="vids" hidden>
+    <h2 id="v-h" style="scroll-margin-top:84px">Your videos</h2>
+    <p class="hint" id="v-hint"></p>
+    <div class="vids" id="v-list"></div>
   </section>
   <section id="mine" hidden>
     <h2>Your photos</h2>
@@ -610,19 +642,116 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
       .then(function () { b.disabled = false; b.textContent = 'Send my picks to Dan'; if ($('rv-msg').textContent) $('rv-msg').scrollIntoView({ block: 'nearest' }); });
   });
 
+  /* ---------- videos (12/15) ---------- */
+  function secs(s) { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function bytes(n) { return n >= 1073741824 ? (n / 1073741824).toFixed(1) + ' GB' : Math.max(1, Math.round(n / 1048576)) + ' MB'; }
+  function ask(path, body) {
+    return fetch(STUDIO + '/api/g/' + encodeURIComponent(code) + path, { method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (r.status !== 200) throw new Error(d.error || 'That didn’t go through. Try again, or DM Dan.'); return d; }); },
+            function () { throw new Error('Couldn’t reach Dan’s server. Check your connection and try again.'); });
+  }
+  function drawVideos() {
+    G.videos.forEach(function (v) { $('v-list').appendChild(videoCard(v)); });
+    var locked = G.videos.some(function (v) { return !v.paid; });
+    $('v-hint').textContent = (locked ? 'These are watermarked previews. Watch them, then tell Dan if they’re good or what to change. The clean full quality file shows up right here once it’s paid.' : 'Paid and ready: download your clean full quality files below.');
+    $('vids').hidden = false;
+  }
+  function videoCard(v) {
+    var c = el('div', 'vid' + (v.w > v.h ? ' wide' : '')), box = el('div', 'vbox'), quality = v.small ? 'big' : '', vid = null, slowT = 0, tries = 0;
+    c.appendChild(el('h3', '', v.title));
+    box.style.aspectRatio = v.w + ' / ' + v.h; c.appendChild(box);
+    var b = el('button', 'vplay'), im = el('img'); b.type = 'button'; b.setAttribute('aria-label', 'Play ' + v.title); im.alt = ''; im.src = v.poster; b.appendChild(im); b.appendChild(el('i')); b.appendChild(el('span', '', secs(v.secs) + ' · ' + v.label)); box.appendChild(b);
+    var slow = el('p', 'vslow', 'Loading slowly? Tap 1080p: it plays smoother on a slow connection.'); slow.hidden = true;
+    function source() { return quality === 'small' ? v.small : v.url; }
+    function load(at, play) {
+      vid.src = source();
+      if (at) vid.addEventListener('loadedmetadata', function () { vid.currentTime = at; }, { once: true });
+      if (play) { var p = vid.play(); if (p) p.catch(function () {}); }
+    }
+    b.addEventListener('click', function () {
+      [].forEach.call(document.querySelectorAll('.vbox video'), function (o) { o.pause(); });
+      vid = el('video'); vid.controls = true; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.setAttribute('controlslist', 'nodownload'); vid.disablePictureInPicture = true; vid.poster = v.poster;
+      vid.setAttribute('aria-label', v.title);
+      vid.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      vid.addEventListener('waiting', function () { clearTimeout(slowT); if (quality === 'big') slowT = setTimeout(function () { slow.hidden = false; }, 4000); });
+      ['playing', 'pause', 'seeked'].forEach(function (k) { vid.addEventListener(k, function () { clearTimeout(slowT); }); });
+      vid.addEventListener('play', function () { [].forEach.call(document.querySelectorAll('.vbox video'), function (o) { if (o !== vid) o.pause(); }); });
+      vid.addEventListener('error', function () {                          /* the address ran out (a page left open for days): get a new one, carry on */
+        var at = vid.currentTime, going = !vid.paused; if (!vid.getAttribute('src') || tries++ > 2) return;
+        ask('').then(function (d) { (d.videos || []).forEach(function (n) { if (n.id === v.id) { v.url = n.url; v.small = n.small; v.clean = n.clean; load(at, going); } }); }).catch(function () {});
+      });
+      box.textContent = ''; box.appendChild(vid); load(0, true); vid.focus({ preventScroll: true });
+    });
+    if (v.small) {
+      var q = el('div', 'vq'), qs2 = [['big', v.label], ['small', '1080p']].map(function (x) {
+        var t = el('button', '', x[1]); t.type = 'button'; t.setAttribute('aria-pressed', String(quality === x[0]));
+        t.addEventListener('click', function () {
+          if (quality === x[0]) return; quality = x[0]; slow.hidden = true; clearTimeout(slowT);
+          qs2.forEach(function (o, i) { o.setAttribute('aria-pressed', String(i === (quality === 'big' ? 0 : 1))); });
+          if (vid) load(vid.currentTime, !vid.paused);
+        });
+        return t;
+      });
+      q.setAttribute('role', 'group'); q.setAttribute('aria-label', 'Video quality'); qs2.forEach(function (t) { q.appendChild(t); }); c.appendChild(q);
+    }
+    c.appendChild(slow);
+    if (v.paid && v.clean) {
+      var p = el('div', 'vpaid'), a = el('a', 'btn', 'Download full quality · ' + bytes(v.cleanSize)); a.href = v.clean; a.setAttribute('download', v.cleanName || ''); a.rel = 'noopener'; p.appendChild(a);
+      p.appendChild(el('p', '', 'No watermark, exactly as it was exported.' + (ios ? ' It saves to Files, in Downloads. Open it there, tap Share, then Save Video to put it in Photos.' : ''))); c.appendChild(p);
+    }
+    var sayBox = el('div'); c.appendChild(sayBox); drawAnswer(v, sayBox);
+    return c;
+  }
+  function drawAnswer(v, box, change) {
+    box.textContent = '';
+    var w = el('div', 'vask'), a = v.answer, row = el('div', 'row'), msg = el('div', 'msg'); msg.setAttribute('role', 'status'); msg.hidden = true;
+    function btn(t, cls, fn) { var b = el('button', 'btn' + (cls ? ' ' + cls : ''), t); b.type = 'button'; b.addEventListener('click', fn); row.appendChild(b); return b; }
+    function send(answer, note) {
+      [].forEach.call(w.querySelectorAll('button'), function (b) { b.disabled = true; }); msg.hidden = false; msg.className = 'msg'; msg.textContent = 'Sending…';
+      ask('/video', { id: v.id, answer: answer, note: note }).then(function () { v.answer = { answer: answer, note: note, at: new Date().toISOString() }; drawAnswer(v, box); },
+        function (e) { [].forEach.call(w.querySelectorAll('button'), function (b) { b.disabled = false; }); msg.className = 'msg bad'; msg.textContent = e.message; });
+    }
+    if (change) {
+      var l = el('label', '', 'What should change?'), t = el('textarea'); t.maxLength = 500; t.id = 'vn-' + v.id; l.htmlFor = t.id; l.style.marginTop = 0; t.placeholder = 'Like: slow down the dunk at 0:12'; t.value = change === true ? '' : change;
+      t.addEventListener('input', function () { msg.hidden = true; });
+      w.appendChild(l); w.appendChild(t);
+      btn('Send to Dan', '', function () { var x = t.value.trim(); if (!x) { msg.hidden = false; msg.className = 'msg bad'; msg.textContent = 'Type what you’d like changed first.'; t.focus(); return; } send('change', x); });
+      btn('Cancel', 'ghost', function () { drawAnswer(v, box); });
+      w.appendChild(row); w.appendChild(msg); box.appendChild(w); t.focus({ preventScroll: true }); return;
+    }
+    if (a && a.answer === 'ok') {
+      w.classList.add('ok'); w.appendChild(el('p', '', '✓ You approved this one' + day(a.at) + '.')); btn('Ask for a change instead', 'ghost', function () { drawAnswer(v, box, true); });
+    } else if (a) {
+      w.appendChild(el('p', '', 'You asked for a change' + day(a.at) + ': “' + a.note + '”')); btn('Approve it', '', function () { send('ok', ''); }); btn('Add or change the note', 'ghost', function () { drawAnswer(v, box, a.note); });
+    } else {
+      w.appendChild(el('p', '', 'How is it?')); btn('Approve', '', function () { send('ok', ''); }); btn('Ask for a change', 'ghost', function () { drawAnswer(v, box, true); });
+    }
+    w.appendChild(row); w.appendChild(msg); box.appendChild(w);
+  }
+  function jumpTo(words, where) { var b = el('button', '', words); b.type = 'button'; b.addEventListener('click', function () { where.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); $('v-jumps').appendChild(b); }
+
   /* ---------- start ---------- */
   fetch(STUDIO + '/api/g/' + encodeURIComponent(code), { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
     .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
     .then(function (res) {
       if (res.s !== 200) return state(res.s === 410 ? 'This gallery has expired' : res.s === 429 ? 'Too many tries' : 'This link isn’t right',
                                      res.d.error || 'Check the link Dan sent you.', true);
-      G = res.d; G.finals = G.finals || []; G.extras = G.extras || []; G.styles = G.styles || [];
+      G = res.d; G.finals = G.finals || []; G.extras = G.extras || []; G.styles = G.styles || []; G.videos = G.videos || [];
       G.prices = G.prices || { photo: 5, edit: 5, pack: { n: 6, price: 20 } };
       $('state').hidden = true;
-      document.title = (G.client ? G.client + '’s photos' : 'Your photos') + ' | Full Circle Studios';
-      $('title').textContent = G.title || 'Your photos'; $('sub').textContent = G.sub || ''; $('note').textContent = G.note || '';
+      var what = !G.videos.length ? 'photos' : G.finals.length || G.extras.length ? 'photos + videos' : 'videos';
+      document.title = (G.client ? G.client + '’s ' + what : 'Your ' + what) + ' | Full Circle Studios';
+      $('title').textContent = G.title || 'Your ' + what; $('sub').textContent = G.sub || ''; $('note').textContent = G.note || '';
       if (G.expires) { var d = new Date(G.expires + 'T12:00:00'); $('until').textContent = 'This private page is open until ' + d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + '.'; }
       $('intro').hidden = false;
+      if (G.videos.length) {
+        drawVideos();
+        if (G.finals.length || G.extras.length) {
+          jumpTo('Videos · ' + G.videos.length, $('v-h')); var ph = $(G.finals.length ? 'mine' : G.choose ? 'choose' : 'more').querySelector('h2'); ph.style.scrollMarginTop = '84px';
+          jumpTo((G.choose && !G.finals.length ? 'Pick your photos · ' : 'Photos · ') + (G.finals.length || G.extras.length), ph); $('v-jumps').hidden = false;
+        }
+      }
       var finals = G.finals.map(function (f) { return Object.assign({ kind: 'final' }, f); });
       [['photos', 'g-photos'], ['collages', 'g-collages'], ['edits', 'g-edits']].forEach(function (g) {
         var items = finals.filter(function (f) { return f.group === g[0] && !f.set; });
