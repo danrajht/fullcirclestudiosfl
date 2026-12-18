@@ -654,7 +654,10 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
   function drawVideos() {
     G.videos.forEach(function (v) { $('v-list').appendChild(videoCard(v)); });
     var locked = G.videos.some(function (v) { return !v.paid; });
-    $('v-hint').textContent = (locked ? 'These are watermarked previews. Watch them, then tell Dan if they’re good or what to change. The clean full quality file shows up right here once it’s paid.' : 'Paid and ready: download your clean full quality files below.');
+    /* (12/18, Dan) a videos-only gallery (the CBS12 street reports: press, nobody pays) never says "paid" */
+    var vh = (G.finals.length || G.extras.length) ? [] : ['These are watermarked previews. Tap Approve on any clip you want and Dan gets it right away. The clean full-quality file then shows up right here.',
+      'Ready: download the clean full-quality files below.'];
+    $('v-hint').textContent = (locked ? vh[0] || 'These are watermarked previews. Watch them, then tell Dan if they’re good or what to change. The clean full quality file shows up right here once it’s paid.' : vh[1] || 'Paid and ready: download your clean full quality files below.');
     $('vids').hidden = false;
   }
   function videoCard(v) {
