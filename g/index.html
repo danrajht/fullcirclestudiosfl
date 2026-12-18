@@ -161,6 +161,22 @@ button{touch-action:manipulation}
 .vpaid{background:var(--card);border:1px solid var(--ok);border-radius:16px;padding:14px 16px;margin-top:12px}
 .vpaid .btn{width:100%}
 .vpaid p{margin:10px 0 0;color:var(--muted);font-size:.88rem}
+/* "email me when it's ready" (12/18): one box at the top of a gallery with videos */
+.ntf{background:var(--card);border:1px solid var(--accent);border-radius:18px;padding:16px 18px;margin:18px 0 4px;max-width:640px;scroll-margin-top:84px}
+.ntf h2{font-family:Inter,system-ui,sans-serif;text-transform:none;font-size:1.08rem;font-weight:700;margin:0 0 4px}
+.ntf form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ntf input{flex:1 1 220px;margin-top:0}
+.ntf .btn{flex:0 0 auto}
+.ntf ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ntf li{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;font-size:.95rem;overflow-wrap:anywhere}
+.ntf li span{flex:1}
+.ntf li small{color:var(--ok);font-weight:600}
+.ntf li button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;font:inherit;font-size:.85rem;padding:6px 12px;min-height:36px;cursor:pointer}
+.ntf .hint{margin:4px 0 0;font-size:.88rem}
+.ntf.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 4px var(--accent2)}100%{box-shadow:0 0 0 0 transparent}}
+.vnudge{margin-top:10px;font-size:.92rem;color:var(--text)}
+.vnudge button{background:none;border:0;color:var(--accent2);font:inherit;font-weight:700;text-decoration:underline;padding:4px 0;cursor:pointer}
 footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;color:var(--muted);font-size:.88rem}
 </style>
 </head>
@@ -176,6 +192,13 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     <p class="sub" id="sub"></p>
     <p class="note" id="note"></p>
     <p class="until" id="until"></p>
+    <div class="ntf" id="ntf" hidden>
+      <h2 id="ntf-h">🔔 To be notified when your videos are ready, enter your email</h2>
+      <p class="hint" id="ntf-sub">Several people can each add their own. Dan's server sends one short email with the gallery link when a clean file is unlocked.</p>
+      <form id="ntf-f" novalidate><label for="ntf-in" style="position:absolute;left:-9999px">Your email</label><input id="ntf-in" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="you@email.com"><button class="btn" type="submit" id="ntf-b">Add email</button></form>
+      <div class="msg" id="ntf-msg" role="status"></div>
+      <ul id="ntf-list" aria-label="Emails that get the notice"></ul>
+    </div>
     <div class="jumps" id="v-jumps" style="margin-top:16px" hidden></div>
   </section>
   <section id="vids" hidden>
@@ -256,7 +279,8 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
   var STUDIO = 'https://studio.tail13bfae.ts.net';
   var qs = new URLSearchParams(location.search).get('studio');
   if (qs && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^http:\/\/127\.0\.0\.1:\d+$/.test(qs)) STUDIO = qs;   /* local tests only */
-  var code = (location.hash || '').replace(/^#/, '').trim();
+  var hashParts = (location.hash || '').replace(/^#/, '').trim().split('&'), code = hashParts[0];
+  var stopAsk = (hashParts.filter(function (x) { return /^stop=[0-9a-f]{8}\.[0-9a-f]{32}$/.test(x); })[0] || '').slice(5);   /* (12/18) the email's "stop these emails" link */
   var $ = function (id) { return document.getElementById(id); };
   var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   var G = null, cart = [], list = [], at = 0, lastFocus = null, styleFor = null;
@@ -712,10 +736,10 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     function btn(t, cls, fn) { var b = el('button', 'btn' + (cls ? ' ' + cls : ''), t); b.type = 'button'; b.addEventListener('click', fn); row.appendChild(b); return b; }
     function send(answer, note) {
       [].forEach.call(w.querySelectorAll('button'), function (b) { b.disabled = true; }); msg.hidden = false; msg.className = 'msg'; msg.textContent = 'Sending…';
-      ask('/video', { id: v.id, answer: answer, note: note }).then(function () { v.answer = { answer: answer, note: note, at: new Date().toISOString() }; drawAnswer(v, box); },
+      ask('/video', { id: v.id, answer: answer, note: note }).then(function () { v.answer = { answer: answer, note: note, at: new Date().toISOString() }; drawAnswer(v, box, answer === 'ok' ? 'justOk' : undefined); },
         function (e) { [].forEach.call(w.querySelectorAll('button'), function (b) { b.disabled = false; }); msg.className = 'msg bad'; msg.textContent = e.message; });
     }
-    if (change) {
+    if (change && change !== 'justOk') {
       var l = el('label', '', 'What should change?'), t = el('textarea'); t.maxLength = 500; t.id = 'vn-' + v.id; l.htmlFor = t.id; l.style.marginTop = 0; t.placeholder = 'Like: slow down the dunk at 0:12'; t.value = change === true ? '' : change;
       t.addEventListener('input', function () { msg.hidden = true; });
       w.appendChild(l); w.appendChild(t);
@@ -725,12 +749,70 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     }
     if (a && a.answer === 'ok') {
       w.classList.add('ok'); w.appendChild(el('p', '', '✓ You approved this one' + day(a.at) + '.')); btn('Ask for a change instead', 'ghost', function () { drawAnswer(v, box, true); });
+      if (change === 'justOk' && !$('ntf').hidden && !(G.notify || []).length) nudge(w);
     } else if (a) {
       w.appendChild(el('p', '', 'You asked for a change' + day(a.at) + ': “' + a.note + '”')); btn('Approve it', '', function () { send('ok', ''); }); btn('Add or change the note', 'ghost', function () { drawAnswer(v, box, a.note); });
     } else {
       w.appendChild(el('p', '', 'How is it?')); btn('Approve', '', function () { send('ok', ''); }); btn('Ask for a change', 'ghost', function () { drawAnswer(v, box, true); });
     }
     w.appendChild(row); w.appendChild(msg); box.appendChild(w);
+  }
+  /* ---------- "email me when it's ready" (12/18, Dan): once per gallery, at the top; anyone with the link adds their own ---------- */
+  var NKEY = KEY + '-notify';
+  function mine() { try { var d = JSON.parse(localStorage.getItem(NKEY) || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } }
+  function keepMine(d) { try { localStorage.setItem(NKEY, JSON.stringify(d)); } catch (e) {} }
+  function nmsg(t, bad) { var m = $('ntf-msg'); m.textContent = t || ''; m.className = 'msg' + (bad ? ' bad' : ''); }
+  function drawNotify() {
+    var ul = $('ntf-list'), own = mine(), list = G.notify || []; ul.textContent = '';
+    list.forEach(function (x) {
+      var li = el('li'); li.appendChild(el('span', '', x.m));
+      if (own[x.id]) {
+        li.appendChild(el('small', '', 'You'));
+        var b = el('button', '', 'Remove'); b.type = 'button'; b.setAttribute('aria-label', 'Remove ' + x.m);
+        b.addEventListener('click', function () {
+          b.disabled = true; nmsg('Removing…');
+          ask('/notify', { remove: x.id, token: own[x.id] }).then(function () {
+            var o = mine(); delete o[x.id]; keepMine(o); G.notify = (G.notify || []).filter(function (y) { return y.id !== x.id; }); drawNotify(); nmsg('Removed. That email won’t get the notice.');
+          }, function (e) { b.disabled = false; nmsg(e.message, true); });
+        });
+        li.appendChild(b);
+      }
+      ul.appendChild(li);
+    });
+    ul.hidden = !list.length;
+    $('ntf-sub').textContent = list.length ? (list.length === 1 ? '1 email gets the notice. ' : list.length + ' emails get the notice. ') + 'Anyone with this link can add theirs too: one short email when a clean file is unlocked.'
+      : 'Several people can each add their own. Dan’s server sends one short email with the gallery link when a clean file is unlocked.';
+  }
+  function startNotify() {
+    $('ntf').hidden = false; drawNotify();
+    $('ntf-in').addEventListener('input', function () { nmsg(''); });
+    $('ntf-f').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var inp = $('ntf-in'), b = $('ntf-b'), v = inp.value.trim();
+      if (!v) { nmsg('Type your email first.', true); inp.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { nmsg('That email doesn’t look right. Check it and try again.', true); inp.focus(); return; }
+      b.disabled = true; b.textContent = 'Adding…'; nmsg('');
+      ask('/notify', { add: v }).then(function (d) {
+        var o = mine(); o[d.id] = d.token; keepMine(o);
+        G.notify = (G.notify || []).filter(function (y) { return y.id !== d.id; }).concat([{ id: d.id, m: d.m }]);
+        inp.value = ''; drawNotify();
+        nmsg(d.already ? 'That email was already on the list. You can remove it from this phone now too.' : '✓ Added. You’ll get one email when a clean file is ready. Someone else can add theirs too.');
+        [].forEach.call(document.querySelectorAll('.vnudge'), function (n) { n.remove(); });
+      }, function (er) { nmsg(er.message, true); }).then(function () { b.disabled = false; b.textContent = 'Add email'; });
+    });
+    if (stopAsk) {
+      var id = stopAsk.split('.')[0], tok = stopAsk.split('.')[1];
+      try { history.replaceState(null, '', location.pathname + location.search + '#' + code); } catch (e) {}
+      ask('/notify', { remove: id, token: tok }).then(function () {
+        G.notify = (G.notify || []).filter(function (y) { return y.id !== id; }); drawNotify();
+        nmsg('Done: that email won’t get these notices anymore.'); $('ntf').scrollIntoView({ block: 'center' });
+      }, function (er) { nmsg(er.message, true); });
+    }
+  }
+  function nudge(w) {                                  /* (12/18, Dan) right after Approve, when nobody added an email yet: point to the box, never block */
+    var p = el('p', 'vnudge', 'Want an email when the clean file is ready? '), b = el('button', '', 'Add your email at the top'); b.type = 'button';
+    b.addEventListener('click', function () { var n = $('ntf'); n.scrollIntoView({ behavior: 'smooth', block: 'center' }); n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); setTimeout(function () { $('ntf-in').focus({ preventScroll: true }); }, 450); });
+    p.appendChild(b); w.appendChild(p);
   }
   function jumpTo(words, where) { var b = el('button', '', words); b.type = 'button'; b.addEventListener('click', function () { where.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); $('v-jumps').appendChild(b); }
 
@@ -749,6 +831,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
       if (G.expires) { var d = new Date(G.expires + 'T12:00:00'); $('until').textContent = 'This private page is open until ' + d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + '.'; }
       $('intro').hidden = false;
       if (G.videos.length) {
+        startNotify();
         drawVideos();
         if (G.finals.length || G.extras.length) {
           jumpTo('Videos · ' + G.videos.length, $('v-h')); var ph = $(G.finals.length ? 'mine' : G.choose ? 'choose' : 'more').querySelector('h2'); ph.style.scrollMarginTop = '84px';
