@@ -675,13 +675,15 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (r.status !== 200) throw new Error(d.error || 'That didn’t go through. Try again, or DM Dan.'); return d; }); },
             function () { throw new Error('Couldn’t reach Dan’s server. Check your connection and try again.'); });
   }
+  /* (12/23, Dan) photos + videos that are all handed over with nothing to pay (the driver galleries): just watch + download. No email box, no Approve, no "paid" */
+  function gift() { return !!G.videos.length && G.videos.every(function (v) { return v.paid; }) && !!(G.finals.length || G.extras.length) && !G.choose && !G.pay; }
   function drawVideos() {
     G.videos.forEach(function (v) { $('v-list').appendChild(videoCard(v)); });
     var locked = G.videos.some(function (v) { return !v.paid; });
     /* (12/18, Dan) a videos-only gallery (the CBS12 street reports: press, nobody pays) never says "paid" */
     var vh = (G.finals.length || G.extras.length) ? [] : ['These are watermarked previews. Tap Approve on any clip you want and Dan gets it right away. The clean full-quality file then shows up right here.',
       'Ready: download the clean full-quality files below.'];
-    $('v-hint').textContent = (locked ? vh[0] || 'These are watermarked previews. Watch them, then tell Dan if they’re good or what to change. The clean full quality file shows up right here once it’s paid.' : vh[1] || 'Paid and ready: download your clean full quality files below.');
+    $('v-hint').textContent = gift() ? 'Full quality, no watermark. Watch them here or download them below.' : (locked ? vh[0] || 'These are watermarked previews. Watch them, then tell Dan if they’re good or what to change. The clean full quality file shows up right here once it’s paid.' : vh[1] || 'Paid and ready: download your clean full quality files below.');
     $('vids').hidden = false;
   }
   function videoCard(v) {
@@ -725,9 +727,9 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     c.appendChild(slow);
     if (v.paid && v.clean) {
       var p = el('div', 'vpaid'), a = el('a', 'btn', 'Download full quality · ' + bytes(v.cleanSize)); a.href = v.clean; a.setAttribute('download', v.cleanName || ''); a.rel = 'noopener'; p.appendChild(a);
-      p.appendChild(el('p', '', 'No watermark, exactly as it was exported.' + (ios ? ' It saves to Files, in Downloads. Open it there, tap Share, then Save Video to put it in Photos.' : ''))); c.appendChild(p);
+      p.appendChild(el('p', '', (gift() ? '' : 'No watermark, exactly as it was exported. ') + (ios ? 'It saves to Files, in Downloads. Open it there, tap Share, then Save Video to put it in Photos.' : ''))); c.appendChild(p);
     }
-    var sayBox = el('div'); c.appendChild(sayBox); drawAnswer(v, sayBox);
+    if (!gift()) { var sayBox = el('div'); c.appendChild(sayBox); drawAnswer(v, sayBox); }
     return c;
   }
   function drawAnswer(v, box, change) {
@@ -831,7 +833,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
       if (G.expires) { var d = new Date(G.expires + 'T12:00:00'); $('until').textContent = 'This private page is open until ' + d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + '.'; }
       $('intro').hidden = false;
       if (G.videos.length) {
-        startNotify();
+        if (!gift() || stopAsk) startNotify();
         drawVideos();
         if (G.finals.length || G.extras.length) {
           jumpTo('Videos · ' + G.videos.length, $('v-h')); var ph = $(G.finals.length ? 'mine' : G.choose ? 'choose' : 'more').querySelector('h2'); ph.style.scrollMarginTop = '84px';
