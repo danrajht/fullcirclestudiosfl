@@ -54,7 +54,7 @@ nav ul a:hover{color:var(--text)}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
 nav .wrap{gap:16px}nav ul a{white-space:nowrap}
 @media (max-width:1000px){nav ul{gap:14px;font-size:.84rem}}
-@media (max-width:760px){nav ul{display:none}}
+@media (max-width:999px){nav ul{display:none}}
 /* phone menu (Dan 11/30): under 760 px the links hide behind a Menu button next to Book; tap = dropdown list */
 .nav-menu{display:none;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--text);cursor:pointer;padding:0;position:relative}
 .nav-menu span,.nav-menu span::before,.nav-menu span::after{position:absolute;left:50%;top:50%;width:18px;height:2px;margin:-1px 0 0 -9px;background:currentColor;border-radius:2px;transition:transform .2s,opacity .2s}
@@ -63,7 +63,7 @@ nav .wrap{gap:16px}nav ul a{white-space:nowrap}
 nav.open .nav-menu span{background:transparent}
 nav.open .nav-menu span::before{transform:rotate(45deg);background:var(--text)}nav.open .nav-menu span::after{transform:rotate(-45deg);background:var(--text)}
 .nav-menu:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
-@media (max-width:760px){
+@media (max-width:999px){
   nav .wrap{position:relative;justify-content:flex-start;gap:10px}
   nav .logo{margin-right:auto;min-width:0}
   .nav-menu{display:block}
@@ -73,7 +73,7 @@ nav.open .nav-menu span::before{transform:rotate(45deg);background:var(--text)}n
 }
 @media (max-width:420px){.logo{font-size:.85rem;gap:8px}.ring{width:28px;height:28px}nav .btn{padding:10px 18px}}
 /* phone header = logo + Book + Menu: the name shrinks with the screen so it stays on one line (wraps only under ~350 px) */
-@media (max-width:760px){nav .logo{gap:8px;font-size:clamp(11px,calc((100vw - 205px) / 13.6),1.05rem)}nav .ring{width:28px;height:28px}nav .btn{padding:10px 16px}}
+@media (max-width:999px){nav .logo{gap:8px;font-size:clamp(11px,calc((100vw - 205px) / 13.6),1.05rem)}nav .ring{width:28px;height:28px}nav .btn{padding:10px 16px}}
 
 /* hero */
 .hero{position:relative;min-height:100svh;display:grid;align-items:end;overflow:hidden}
@@ -246,6 +246,20 @@ html.lb-open{overflow:hidden}
 .price .amt s{color:var(--muted);font-size:.55em;margin-right:4px;text-decoration-thickness:2px}
 .price .badge{position:absolute;top:-11px;right:18px;background:var(--accent2);color:var(--bg);font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
 .price.on-sale{border-color:var(--accent2)}
+/* flash sale (Dan 12/14): big first price card + hero box; the page script removes / reverts them at data-flash-until */
+.price.flash{grid-column:1/-1;border:2px solid var(--accent);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,var(--bg2)),var(--bg2) 72%);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 14%,transparent)}
+.price.flash .badge{background:var(--accent);color:var(--on-accent)}
+.price.flash h3{font-size:1.5rem}
+.price.flash .amt{font-size:3.4rem;color:var(--text)}
+.price.flash .ends{margin-top:10px;font-weight:700;color:var(--accent2);font-size:.92rem;letter-spacing:.04em}
+.price.flash .btn{margin-top:16px;align-self:flex-start}
+@media (min-width:1000px){.price.flash{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"amt h3 btn" "amt p btn" "amt ends btn";align-items:center;column-gap:40px;padding:30px 36px}
+.price.flash h3{grid-area:h3;align-self:end;margin:0}.price.flash .amt{grid-area:amt;margin:0;font-size:4rem}.price.flash p{grid-area:p}
+.price.flash .ends{grid-area:ends;align-self:start;margin-top:4px}.price.flash .btn{grid-area:btn;margin:0;align-self:center;font-size:1.05rem;padding:14px 26px}}
+.flash-strip{display:inline-flex;align-items:center;gap:6px 12px;flex-wrap:wrap;max-width:min(100%,30rem);margin:0 0 22px;padding:10px 16px;border-radius:14px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 20%,transparent);font-size:.98rem;color:var(--text)}
+.flash-strip b{color:var(--accent2);letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+.flash-strip strong{font-size:1.12rem}
+.flash-strip:hover{filter:brightness(1.12)}
 .price .samples{margin-top:auto;padding-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center}
 .price .samples img{aspect-ratio:1;object-fit:cover;border-radius:8px;width:100%}
 .price .samples span{grid-column:1/-1;font-size:.85rem;font-weight:600;color:var(--accent2)}
@@ -271,10 +285,86 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);color:va
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
 textarea{min-height:110px;resize:vertical}
 @media (max-width:640px){form{grid-template-columns:1fr;padding:20px}}
+/* 12/8 booking form -> Dan (studio server on Ginska); thank-you panel; Instagram fallback */
+#bookform[hidden],#booked[hidden]{display:none}
+.hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
+.book-send{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.book-send .btn[disabled]{opacity:.6;cursor:default}
+#bookmsg{font-size:.92rem;color:var(--muted)}
+#bookmsg.bad{color:var(--accent2)}
+#bookmsg a{color:var(--accent2);text-decoration:underline;text-underline-offset:3px}
+.booked{background:var(--card);border:1px solid var(--accent2);border-radius:20px;padding:28px;outline:0}
+.booked h3{font-family:"Archivo Black",Inter,sans-serif;font-size:1.5rem;line-height:1.15;margin:0 0 10px}
+.booked p{color:var(--text);opacity:.88;margin:0 0 12px;max-width:56ch}
+.booked .btn{margin:6px 0 4px}
+.booked .again{background:none;border:0;padding:6px 0;color:var(--muted);font:inherit;font-size:.9rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:block;margin-top:10px}
+@media (max-width:640px){.booked{padding:22px}.booked h3{font-size:1.3rem}}
 
 footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted);font-size:.88rem}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px 28px;flex-wrap:wrap}
 .foot-logo{display:flex;align-items:center;gap:22px}.foot-logo img{width:96px;height:auto}
+/* ---- 12/26 (Dan: all of it): Apple's rules for text sizes, order and 44 px taps; Google's 600 / 840 for screen sizes ---- */
+/* 7 text sizes: display, 28 title, 20 heading, 17 body, 15 secondary, 13 small. 8 px spacing steps. Blue = you can tap it. */
+:root{--t1:1.75rem;--t3:1.25rem;--body:1.0625rem;--sub:.9375rem;--foot:.8125rem;--link:#7da5ff}
+body,.hero p,.head p,.band p,.about p,.svc p,.price p,.price li,.rv p,input,select,textarea,.btn,nav .btn,.flash-strip,.flash-strip strong{font-size:var(--body)}
+h2,.head h2,.band h2,.about h2,:root[data-theme="blue"] h2{font-size:var(--t1);text-transform:none;letter-spacing:0;line-height:1.15}
+h3,.svc h3,.price h3,.cat-name,.card-mock .name,.booked h3,.price.flash h3{font-size:var(--t3);line-height:1.2}
+.svc ul,.cat-cta,.note,label,#bookmsg,footer,.rv cite,.rv-more-link,.price .amt small,.price .samples span,.rv-stars,summary,.price details p,.price details li{font-size:var(--sub)}
+.eyebrow,.orbit .label,.cat-cta small,.price .badge,.card-mock .top,.card-mock .stats,.rv-date,.svc .n,.price .samples.empty,.rv-tag{font-size:var(--foot)}
+.card-mock .stats b{font-size:var(--body)}
+.logo{font-size:var(--body)}
+nav ul{font-size:var(--sub)}nav.open ul{font-size:var(--body)}
+.btn{min-height:50px;justify-content:center}nav .btn{min-height:44px;padding:0 18px}
+.logo,footer a,.price .samples,summary,.rv-more-link{min-height:44px;align-items:center}
+footer a{display:inline-flex;padding:0 6px}
+section{padding:64px 0}section[id]{scroll-margin-top:max(0px,calc(var(--jump) - 64px))}
+.head{margin-bottom:24px;gap:8px 24px}.head p{color:var(--muted)}
+/* what we shoot */
+.svc{padding:24px;gap:8px}.svc .n{color:var(--muted)}.svc li::before,.price li::before{color:var(--muted)}
+/* prices: the name and the price are read first, the rest is one tap away */
+.prices{gap:16px}
+.grp{font-family:Inter,system-ui,sans-serif;font-weight:600;color:var(--muted);margin:32px 0 16px}
+.price{padding:24px;display:flex;flex-direction:column;gap:8px}.price .nm{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
+.price h3{margin:0}.price .amt{margin:0;font-size:var(--t1);color:var(--text);text-align:right;white-space:nowrap;overflow-wrap:normal}
+.price .amt[hidden]{display:none}
+.price .amt s{font-size:var(--sub);font-family:Inter,sans-serif;text-decoration-thickness:1px;margin-right:6px}
+
+.price .badge{position:static;align-self:flex-start;letter-spacing:0;text-transform:none;padding:4px 10px;font-weight:600}
+summary{display:flex;cursor:pointer;color:var(--link);font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);margin-left:10px;transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+.price details p+ul{margin-top:12px}.price ul{margin-top:0;gap:8px}
+.price .samples{margin-top:0;padding-top:0}.price .samples span,.rv-more-link{color:var(--link)}
+.price .samples span{padding:8px 0}
+/* compact = phones (Google's under 600) */
+@media (max-width:599px){
+  .hero{min-height:0}.orbit{width:min(56vw,240px);margin:88px auto 48px}
+  .hero .wrap{padding-bottom:32px}
+  .hero h1{font-size:clamp(1.85rem,9.2vw,2.4rem);max-width:none;margin:8px 0 12px}
+  .hero p{margin-bottom:20px}.cta .btn{flex:1 1 100%}
+  nav .logo{font-size:var(--foot)}
+  .services{grid-template-columns:1fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 20px}
+  .svc{background:none;border:0;border-radius:0;padding:20px 0;border-top:1px solid var(--line);gap:6px}.svc:first-child{border-top:0}.svc:hover{transform:none}
+  .svc .n{display:none}
+  .svc ul{display:block;color:var(--muted);opacity:1;margin:0}.svc li{display:inline}.svc li::before{content:""}.svc li+li::before{content:" \00b7  ";color:var(--muted)}
+  .prices{grid-template-columns:1fr;gap:12px}.price{padding:20px}
+}
+/* medium = tablets and half windows (600 to 839), expanded = 840 and up */
+@media (min-width:600px){.prices.p2,.prices.p3,.prices.p4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:840px){
+  :root{--t1:2.25rem}section{padding:88px 0}section[id]{scroll-margin-top:max(0px,calc(var(--jump) - 88px))}
+  .prices.p3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .price .amt{font-size:1.75rem}
+}
+@media (min-width:840px){.price .samples{max-width:360px}}
+/* a flash sale keeps its big card */
+@media (min-width:1000px){.price.flash{grid-template-areas:"badge badge btn" "amt h3 btn" "amt p btn" "amt ends btn"}.price.flash .badge{grid-area:badge;justify-self:start}}.price.flash .nm{display:contents}.price.flash .amt{font-size:2.6rem;text-align:left}.price.flash .ends,.price.flash .btn{font-size:var(--body)}
+/* the other pages share this style */
+.g-head h1{font-size:clamp(1.85rem,6vw,3rem)}.g-head p,.g-body p,.run-how,.run-preview,.run-free-box{font-size:var(--body)}.g-body .note{font-size:var(--sub)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:var(--sub)}
+.ph-wrap .save,.ph-wrap .pick{padding:15px 16px;font-size:var(--sub)}.ph-wrap .ph-num{font-size:var(--foot)}
+:root[data-theme] .reel-info h2,:root[data-theme] .run-tag h2{font-size:var(--t3)}
+@media (hover:none){.runs-page .cat .cat-name{transform:translateY(-72px)}}.runs-page .cat:hover .cat-name,.runs-page .cat:focus-visible .cat-name{transform:translateY(-72px)}
 </style>
 
 </head>
@@ -310,6 +400,6 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   <span><a href="https://www.instagram.com/kodak_dann/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.youtube.com/@kodakdann" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.tiktok.com/@kodak_dann" target="_blank" rel="noopener">TikTok</a></span>
 </div></footer>
 <script src="../work/reviews.js" defer></script>
-<script src="../media/holiday.js?v=2" defer></script>
+<script src="../media/holiday.js?v=4" defer></script>
 </body>
 </html>

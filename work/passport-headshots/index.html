@@ -54,7 +54,7 @@ nav ul a:hover{color:var(--text)}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
 nav .wrap{gap:16px}nav ul a{white-space:nowrap}
 @media (max-width:1000px){nav ul{gap:14px;font-size:.84rem}}
-@media (max-width:760px){nav ul{display:none}}
+@media (max-width:999px){nav ul{display:none}}
 /* phone menu (Dan 11/30): under 760 px the links hide behind a Menu button next to Book; tap = dropdown list */
 .nav-menu{display:none;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--text);cursor:pointer;padding:0;position:relative}
 .nav-menu span,.nav-menu span::before,.nav-menu span::after{position:absolute;left:50%;top:50%;width:18px;height:2px;margin:-1px 0 0 -9px;background:currentColor;border-radius:2px;transition:transform .2s,opacity .2s}
@@ -63,7 +63,7 @@ nav .wrap{gap:16px}nav ul a{white-space:nowrap}
 nav.open .nav-menu span{background:transparent}
 nav.open .nav-menu span::before{transform:rotate(45deg);background:var(--text)}nav.open .nav-menu span::after{transform:rotate(-45deg);background:var(--text)}
 .nav-menu:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
-@media (max-width:760px){
+@media (max-width:999px){
   nav .wrap{position:relative;justify-content:flex-start;gap:10px}
   nav .logo{margin-right:auto;min-width:0}
   .nav-menu{display:block}
@@ -73,7 +73,7 @@ nav.open .nav-menu span::before{transform:rotate(45deg);background:var(--text)}n
 }
 @media (max-width:420px){.logo{font-size:.85rem;gap:8px}.ring{width:28px;height:28px}nav .btn{padding:10px 18px}}
 /* phone header = logo + Book + Menu: the name shrinks with the screen so it stays on one line (wraps only under ~350 px) */
-@media (max-width:760px){nav .logo{gap:8px;font-size:clamp(11px,calc((100vw - 205px) / 13.6),1.05rem)}nav .ring{width:28px;height:28px}nav .btn{padding:10px 16px}}
+@media (max-width:999px){nav .logo{gap:8px;font-size:clamp(11px,calc((100vw - 205px) / 13.6),1.05rem)}nav .ring{width:28px;height:28px}nav .btn{padding:10px 16px}}
 
 /* hero */
 .hero{position:relative;min-height:100svh;display:grid;align-items:end;overflow:hidden}
@@ -303,6 +303,68 @@ textarea{min-height:110px;resize:vertical}
 footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted);font-size:.88rem}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px 28px;flex-wrap:wrap}
 .foot-logo{display:flex;align-items:center;gap:22px}.foot-logo img{width:96px;height:auto}
+/* ---- 12/26 (Dan: all of it): Apple's rules for text sizes, order and 44 px taps; Google's 600 / 840 for screen sizes ---- */
+/* 7 text sizes: display, 28 title, 20 heading, 17 body, 15 secondary, 13 small. 8 px spacing steps. Blue = you can tap it. */
+:root{--t1:1.75rem;--t3:1.25rem;--body:1.0625rem;--sub:.9375rem;--foot:.8125rem;--link:#7da5ff}
+body,.hero p,.head p,.band p,.about p,.svc p,.price p,.price li,.rv p,input,select,textarea,.btn,nav .btn,.flash-strip,.flash-strip strong{font-size:var(--body)}
+h2,.head h2,.band h2,.about h2,:root[data-theme="blue"] h2{font-size:var(--t1);text-transform:none;letter-spacing:0;line-height:1.15}
+h3,.svc h3,.price h3,.cat-name,.card-mock .name,.booked h3,.price.flash h3{font-size:var(--t3);line-height:1.2}
+.svc ul,.cat-cta,.note,label,#bookmsg,footer,.rv cite,.rv-more-link,.price .amt small,.price .samples span,.rv-stars,summary,.price details p,.price details li{font-size:var(--sub)}
+.eyebrow,.orbit .label,.cat-cta small,.price .badge,.card-mock .top,.card-mock .stats,.rv-date,.svc .n,.price .samples.empty,.rv-tag{font-size:var(--foot)}
+.card-mock .stats b{font-size:var(--body)}
+.logo{font-size:var(--body)}
+nav ul{font-size:var(--sub)}nav.open ul{font-size:var(--body)}
+.btn{min-height:50px;justify-content:center}nav .btn{min-height:44px;padding:0 18px}
+.logo,footer a,.price .samples,summary,.rv-more-link{min-height:44px;align-items:center}
+footer a{display:inline-flex;padding:0 6px}
+section{padding:64px 0}section[id]{scroll-margin-top:max(0px,calc(var(--jump) - 64px))}
+.head{margin-bottom:24px;gap:8px 24px}.head p{color:var(--muted)}
+/* what we shoot */
+.svc{padding:24px;gap:8px}.svc .n{color:var(--muted)}.svc li::before,.price li::before{color:var(--muted)}
+/* prices: the name and the price are read first, the rest is one tap away */
+.prices{gap:16px}
+.grp{font-family:Inter,system-ui,sans-serif;font-weight:600;color:var(--muted);margin:32px 0 16px}
+.price{padding:24px;display:flex;flex-direction:column;gap:8px}.price .nm{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
+.price h3{margin:0}.price .amt{margin:0;font-size:var(--t1);color:var(--text);text-align:right;white-space:nowrap;overflow-wrap:normal}
+.price .amt[hidden]{display:none}
+.price .amt s{font-size:var(--sub);font-family:Inter,sans-serif;text-decoration-thickness:1px;margin-right:6px}
+
+.price .badge{position:static;align-self:flex-start;letter-spacing:0;text-transform:none;padding:4px 10px;font-weight:600}
+summary{display:flex;cursor:pointer;color:var(--link);font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);margin-left:10px;transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+.price details p+ul{margin-top:12px}.price ul{margin-top:0;gap:8px}
+.price .samples{margin-top:0;padding-top:0}.price .samples span,.rv-more-link{color:var(--link)}
+.price .samples span{padding:8px 0}
+/* compact = phones (Google's under 600) */
+@media (max-width:599px){
+  .hero{min-height:0}.orbit{width:min(56vw,240px);margin:88px auto 48px}
+  .hero .wrap{padding-bottom:32px}
+  .hero h1{font-size:clamp(1.85rem,9.2vw,2.4rem);max-width:none;margin:8px 0 12px}
+  .hero p{margin-bottom:20px}.cta .btn{flex:1 1 100%}
+  nav .logo{font-size:var(--foot)}
+  .services{grid-template-columns:1fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 20px}
+  .svc{background:none;border:0;border-radius:0;padding:20px 0;border-top:1px solid var(--line);gap:6px}.svc:first-child{border-top:0}.svc:hover{transform:none}
+  .svc .n{display:none}
+  .svc ul{display:block;color:var(--muted);opacity:1;margin:0}.svc li{display:inline}.svc li::before{content:""}.svc li+li::before{content:" \00b7  ";color:var(--muted)}
+  .prices{grid-template-columns:1fr;gap:12px}.price{padding:20px}
+}
+/* medium = tablets and half windows (600 to 839), expanded = 840 and up */
+@media (min-width:600px){.prices.p2,.prices.p3,.prices.p4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:840px){
+  :root{--t1:2.25rem}section{padding:88px 0}section[id]{scroll-margin-top:max(0px,calc(var(--jump) - 88px))}
+  .prices.p3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .price .amt{font-size:1.75rem}
+}
+@media (min-width:840px){.price .samples{max-width:360px}}
+/* a flash sale keeps its big card */
+@media (min-width:1000px){.price.flash{grid-template-areas:"badge badge btn" "amt h3 btn" "amt p btn" "amt ends btn"}.price.flash .badge{grid-area:badge;justify-self:start}}.price.flash .nm{display:contents}.price.flash .amt{font-size:2.6rem;text-align:left}.price.flash .ends,.price.flash .btn{font-size:var(--body)}
+/* the other pages share this style */
+.g-head h1{font-size:clamp(1.85rem,6vw,3rem)}.g-head p,.g-body p,.run-how,.run-preview,.run-free-box{font-size:var(--body)}.g-body .note{font-size:var(--sub)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:var(--sub)}
+.ph-wrap .save,.ph-wrap .pick{padding:15px 16px;font-size:var(--sub)}.ph-wrap .ph-num{font-size:var(--foot)}
+:root[data-theme] .reel-info h2,:root[data-theme] .run-tag h2{font-size:var(--t3)}
+@media (hover:none){.runs-page .cat .cat-name{transform:translateY(-72px)}}.runs-page .cat:hover .cat-name,.runs-page .cat:focus-visible .cat-name{transform:translateY(-72px)}
 </style>
 </head>
 <body class="gallery-page" data-slug="passport-headshots">
@@ -350,6 +412,6 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <script type="application/json" id="photos">[{"b":"01-serge-6385","l":"l/01-serge-6385.jpg","t":"t/01-serge-6385-1000.jpg","w":2000,"h":1502,"alt":"Headshot against a white background by Full Circle Studios (1 of 4)"},{"b":"02-sebastian-6052","l":"l/02-sebastian-6052.jpg","t":"t/02-sebastian-6052-1000.jpg","w":2000,"h":1502,"alt":"Headshot against a white background by Full Circle Studios (2 of 4)"},{"b":"03-serge-6387","l":"l/03-serge-6387.jpg","t":"t/03-serge-6387-1000.jpg","w":2000,"h":1502,"alt":"Headshot against a white background by Full Circle Studios (3 of 4)"},{"b":"04-sebastian-6052-passport-2x2","l":"l/04-sebastian-6052-passport-2x2.jpg","t":"t/04-sebastian-6052-passport-2x2-1000.jpg","w":1200,"h":1200,"alt":"Headshot against a white background by Full Circle Studios (4 of 4)"}]</script>
 <script src="../gallery.js" defer></script>
 <script src="../reviews.js" defer></script>
-<script src="../../media/holiday.js?v=2" defer></script>
+<script src="../../media/holiday.js?v=4" defer></script>
 </body>
 </html>

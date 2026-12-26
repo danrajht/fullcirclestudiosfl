@@ -11,7 +11,7 @@
 (function () {
   'use strict';
   var ON = true;
-  var SALE_ENDS = new Date(2026, 11, 28);              // local midnight starting Dec 28: the sale's last day is Dec 27
+  var SALE_ENDS = new Date(2026, 11, 26);              // Dan took the holiday specials off 12/26 (they were planned through Dec 27)
   var FLASH_ENDS = Date.parse('2026-12-18T00:00:00-05:00');   // flash sale (Dan 12/14): $99 Mini through Thu Dec 17; ?flash=over = after
   var q = location.search;
   if (!ON || /[?&]holiday=off\b/.test(q) || window.__fcHoliday) return;
