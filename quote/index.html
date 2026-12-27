@@ -106,6 +106,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 60px;colo
   function money(c) { return '$' + Math.floor(c / 100).toLocaleString('en-US') + (c % 100 ? '.' + ('0' + c % 100).slice(-2) : ''); }
   function day(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); }
   function clock(s) { var h = +s.slice(0, 2); return (h % 12 || 12) + s.slice(2) + (h < 12 ? ' AM' : ' PM'); }
+  function week() { return Q.date && new Date(Q.date + 'T12:00:00') - Date.now() > 7 * 864e5 ? ' a week before your shoot' : ''; }   /* when the deposit link goes out */
   function when() { return Q.date ? day(Q.date) + (Q.start ? ', ' + clock(Q.start) + (Q.end ? ' to ' + clock(Q.end) : '') : '') : ''; }
   function state(h, p) { $('main').hidden = true; var s = $('state'); s.hidden = false; s.textContent = ''; s.appendChild(el('h1', '', h)); s.appendChild(el('p', '', p)); }
   function row(cls, a, b) { var r = el('div', 'sum ' + cls); r.appendChild(el('div', '', a)); r.appendChild(el('span', '', b)); $('sums').appendChild(r); }
@@ -124,13 +125,13 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 60px;colo
       if (i.price && (i.qty > 1 || i.unit)) d.appendChild(el('small', '', i.qty + (i.unit ? ' ' + i.unit + (i.qty > 1 ? (i.unit === 'person' ? 's' : 's') : '') : '') + ' × ' + money(i.price)));
       r.appendChild(d); r.appendChild(el('span', i.price ? '' : 'inc', i.price ? money(i.price * i.qty) : 'Included')); $('items').appendChild(r); });
     row('t', 'Total', money(Q.total));
-    if (Q.deposit) { row('d', 'Deposit to hold your date', money(Q.deposit)); if (Q.total > Q.deposit) row('d', 'Due at the shoot', money(Q.total - Q.deposit)); }
+    if (Q.deposit) { row('d', 'Deposit' + (week() ? ',' + week() : ''), money(Q.deposit)); if (Q.total > Q.deposit) row('d', 'Due at the shoot', money(Q.total - Q.deposit)); }
     Q.terms.forEach(function (x) { var li = el('li'), m = /^([^:]{2,40}): (.*)$/.exec(x); if (m) { li.appendChild(el('b', '', m[1] + '. ')); li.appendChild(document.createTextNode(m[2])); } else li.textContent = x; $('terms').appendChild(li); });
-    $('nocharge').textContent = Q.deposit ? 'Nothing is charged now. Dan sends you a payment link for the ' + money(Q.deposit) + ' deposit.' : 'Nothing is charged now.';
+    $('nocharge').textContent = Q.deposit ? 'Nothing is charged now. Dan sends you a payment link for the ' + money(Q.deposit) + ' deposit' + week() + '.' : 'Nothing is charged now.';
     var dead = Q.expired || Q.taken; $('act').hidden = Q.status === 'accepted' || !!dead; $('top').hidden = true;
     if (Q.status === 'accepted') {
       var P = Q.paid || {}, L = [when() ? when() + '.' : 'Dan will set the date with you.'];
-      if (Q.deposit) L.push(P.deposit ? 'Deposit paid, thank you.' : 'Next: Dan sends you a payment link for the ' + money(Q.deposit) + ' deposit.');
+      if (Q.deposit) L.push(P.deposit ? 'Deposit paid, thank you.' : 'Next: Dan sends you a payment link for the ' + money(Q.deposit) + ' deposit' + week() + '.');
       if (P.balance) L.push('Balance paid, thank you.');
       L.push('Accepted by ' + Q.accepted.name + ' on ' + day(Q.accepted.at.slice(0, 10)) + '.' + (Q.accepted.portfolio ? ' Portfolio use: yes.' : ' Portfolio use: no.'));
       top('good', Q.date ? "You're booked" : 'Quote accepted', L);
