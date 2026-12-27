@@ -10,7 +10,7 @@
    Test switches: ?holiday=off (nothing), ?holiday=sale (banner even after Dec 27). */
 (function () {
   'use strict';
-  var ON = true;
+  var ON = false;                                     // Dan 12/27: Christmas theme down (true = back up)
   var SALE_ENDS = new Date(2026, 11, 26);              // Dan took the holiday specials off 12/26 (they were planned through Dec 27)
   var FLASH_ENDS = Date.parse('2026-12-18T00:00:00-05:00');   // flash sale (Dan 12/14): $99 Mini through Thu Dec 17; ?flash=over = after
   var q = location.search;
