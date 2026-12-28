@@ -373,6 +373,10 @@ details[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
 .ph-wrap .save,.ph-wrap .pick{padding:15px 16px;font-size:var(--sub)}.ph-wrap .ph-num{font-size:var(--foot)}
 :root[data-theme] .reel-info h2,:root[data-theme] .run-tag h2{font-size:var(--t3)}
 @media (hover:none){.runs-page .cat .cat-name{transform:translateY(-72px)}}.runs-page .cat:hover .cat-name,.runs-page .cat:focus-visible .cat-name{transform:translateY(-72px)}
+/* 12/28 (Dan: fix 1 and 2): next to the circle, the headline shrinks so it never reaches the ring */
+@media (min-width:861px){.hero h1{font-size:min(6.2rem,calc(5.65vw - 4px))}.hero p{max-width:min(46ch,43vw)}}
+/* touch screens: the card title sits on top of its button line however many rows that line takes */
+@media (hover:none){.cat{display:flex;flex-direction:column;justify-content:flex-end}.cat img,.cat video{position:absolute;inset:0}.cat .cat-name,.runs-page .cat .cat-name,.runs-page .cat:hover .cat-name,.runs-page .cat:focus-visible .cat-name{position:relative;left:auto;right:auto;bottom:auto;margin:0 16px 16px;transform:none;text-shadow:0 1px 3px #000c,0 0 14px #000b}.cat .cat-cta{position:relative;flex-wrap:wrap;gap:0 10px}}
 </style>
 
 </head>
