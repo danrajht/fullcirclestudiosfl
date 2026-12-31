@@ -67,7 +67,7 @@ nav.open .nav-menu span::before{transform:rotate(45deg);background:var(--text)}n
   nav .wrap{position:relative;justify-content:flex-start;gap:10px}
   nav .logo{margin-right:auto;min-width:0}
   .nav-menu{display:block}
-  nav.open ul{display:flex;flex-direction:column;gap:2px;position:absolute;top:calc(100% - 2px);left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 14px 34px rgba(0,0,0,.6);font-size:1.05rem}
+  nav.open ul{display:flex;flex-direction:column;gap:2px;position:absolute;top:calc(100% - 2px);left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 14px 34px rgba(0,0,0,.6);font-size:1.05rem;max-height:calc(100vh - 78px);max-height:calc(100dvh - 78px);overflow-y:auto;overscroll-behavior:contain}
   nav.open ul a{display:block;padding:13px 14px;border-radius:10px;color:var(--text)}
   nav.open ul a:active,nav.open ul a:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 }
@@ -382,7 +382,7 @@ details[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
 <body class="gallery-page" data-slug="concerts-events">
 <nav><div class="wrap">
   <a href="../../" class="logo"><img class="ring" src="../../media/fc-badge.png" alt="" width="34" height="34">FULL CIRCLE STUDIOS</a>
-  <ul id="nav-links"><li><a href="../../#services">Services</a></li><li><a href="../../#work">Work</a></li><li><a href="../../#pricing">Pricing</a></li><li><a href="../../#about">About</a></li><li><a href="../../reviews/">Reviews</a></li><li><a href="../../runs/">Recent Runs</a></li></ul>
+  <ul id="nav-links"><li><a href="../../#services">Services</a></li><li><a href="../../#work">Work</a></li><li><a href="../../#pricing">Pricing</a></li><li><a href="../../#about">About</a></li><li><a href="../../reviews/">Reviews</a></li><li><a href="../../runs/">Recent Runs</a></li><li><a href="../../wallpapers/">Wallpapers</a></li></ul>
   <a href="../../#book" class="btn">Book</a>
   <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span></button>
 </div>
