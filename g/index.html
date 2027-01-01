@@ -216,7 +216,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     <div class="grid" id="g-edits"></div>
   </section>
   <section id="choose" hidden>
-    <h2>Pick your photos</h2>
+    <h2 id="ch-h">Pick your photos</h2>
     <p class="hint" id="ch-hint"></p>
     <div id="ch-samples" hidden><h3>Sample edits</h3><p class="hint">How your picks can come out: a few from this shoot, edited by Dan.</p><div class="grid" id="g-samples"></div></div>
     <div id="ch-sent" class="done" hidden tabindex="-1"><h3 id="ch-sent-h"></h3><p id="ch-sent-p"></p></div>
@@ -347,6 +347,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
   }
   function label(item) {
     if (item.kind === 'sample') return item.name || 'Sample edit';
+    if (item.kind === 'look') return 'Preview';
     if (item.group === 'photos') return 'Photo ' + item.id.replace(/^f0?/, '');
     if (item.group === 'collages') return 'Collage ' + item.id.slice(1);
     if (item.group === 'edits') return item.label || 'Signature edit';
@@ -476,6 +477,14 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     t.appendChild(el('small', '', x && C.over ? moreWords(spare(overUnits(x)), 'pick') + (G.pay || 'Dan will text you how to pay.') : C.n && n < C.n ? 'You can still pick ' + (C.n - n) + ' more, or send these now.' : ''));
     $('rv-msg').textContent = ''; $('rv-msg').className = 'msg';
   }
+  /* just a preview (1/1, Dan): pictures to look at, no hearts, no prices, nothing to send. proofs.py make --look sets pay to 'look' */
+  function startLook() {
+    var items = G.extras.map(function (x) { return Object.assign({}, x, { kind: 'look' }); });
+    $('ch-h').textContent = 'Preview'; $('ch-hint').textContent = 'Tap a photo to see it bigger.';
+    $('ch-tabs').hidden = $('ch-tip').hidden = true;
+    items.forEach(function (it, i) { $('g-choose').appendChild(tile(it, 'extra', i, items)); });
+    $('choose').hidden = false;
+  }
   function startChoose() {
     C = { n: +G.choose.n || 0, over: typeof G.choose.over === 'number' ? G.choose.over : null };
     G.extras.forEach(function (x) { byId[x.id] = x; if (x.b) (moments[x.b] = moments[x.b] || []).push(x); });
@@ -553,7 +562,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
       var hon = !!has(item.id).length;
       hb.setAttribute('aria-pressed', String(hon)); hb.setAttribute('aria-label', (hon ? 'Take off ' : 'Pick ') + label(item).toLowerCase());
     }
-    if (item.kind === 'sample') return;                                 /* a sample edit: look only */
+    if (item.kind === 'sample' || item.kind === 'look') return;                                 /* a sample edit: look only */
     if (C && item.kind !== 'final') return chooseActions(item, box);
     if (item.kind === 'final') {
       box.appendChild(saveBtn(item));
@@ -886,6 +895,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
       }
       if (finals.some(function (f) { return f.wm; })) $('mine').querySelector('.hint').innerHTML = sets.length > 1 ? 'Every photo comes in two versions. Pick <b>Unedited</b> or <b>Edited</b>, tap a photo, then <b>Save photo</b>.' : 'Full quality. Tap a photo, then <b>Save photo</b>.';
       $('mine').hidden = !finals.length;
+      if (G.pay === 'look' && G.extras.length) return startLook();
       if (G.choose && G.extras.length) return startChoose();
       if (G.extras.length || G.styles.length) {
         var pr = $('prices'), P = G.prices;
