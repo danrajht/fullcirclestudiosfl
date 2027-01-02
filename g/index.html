@@ -398,7 +398,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     if (!on && C.n && C.over == null && cart.length >= C.n) return toast('Your package has ' + photos(C.n) + '. Take one off to swap it, or text Dan to add more.');
     if (!on && cart.length >= MAX) return toast('That’s ' + MAX + ', the most you can send at once. Text Dan if you need more.');
     toggle(id, 'photo');
-    if (!on && C.n && cart.length === C.n) toast('That’s all ' + C.n + ' in your package.' + (C.over ? ' Any more are ' + money(C.over) + ' each' + (deal() ? ', or ' + deal() : '') + '.' : ' You can still swap.'));
+    if (!on && C.n && cart.length === C.n) toast((edited() ? 'Those are your ' + C.n + ' free ones.' : 'That’s all ' + C.n + ' in your package.') + (C.over ? ' Any more are ' + money(C.over) + ' each' + (deal() ? ', or ' + deal() : '') + '.' : ' You can still swap.'));
   }
   function mates(item) { return item.b && moments[item.b] ? moments[item.b] : [item]; }
   function shown() {
@@ -447,7 +447,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
       var ok = isSent();
       $('ch-sent-h').textContent = ok ? 'Sent! Dan has your picks.' : 'You changed your picks';
       $('ch-sent-p').textContent = ok
-        ? 'You sent ' + photos(sent.p.length) + day(sent.at) + '. Dan edits those and texts you when they’re ready.' + (sent.total ? ' The extra ones come to ' + money(sent.total) + ': he’ll text you how to pay.' : '') + ' Changed your mind? Change your hearts and send again. Dan uses your newest list.'
+        ? 'You sent ' + photos(sent.p.length) + day(sent.at) + '. ' + (edited() ? 'Dan texts you when they’re ready.' : 'Dan edits those and texts you when they’re ready.') + (sent.total ? ' The extra ones come to ' + money(sent.total) + ': he’ll text you how to pay.' : '') + ' Changed your mind? Change your hearts and send again. Dan uses your newest list.'
         : 'Dan still has the ' + photos(sent.p.length) + ' you sent' + day(sent.at) + '. Send again so he gets the new list.';
     }
     if (!$('lb').hidden) actions();
@@ -485,12 +485,14 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 110px;col
     items.forEach(function (it, i) { $('g-choose').appendChild(tile(it, 'extra', i, items)); });
     $('choose').hidden = false;
   }
+  function edited() { return G.extras.every(function (x) { return x.e; }); }   /* 1/1 (Dan): the photos are finished already, so never say "the ones you want edited" */
   function startChoose() {
     C = { n: +G.choose.n || 0, over: typeof G.choose.over === 'number' ? G.choose.over : null };
     G.extras.forEach(function (x) { byId[x.id] = x; if (x.b) (moments[x.b] = moments[x.b] || []).push(x); });
     Object.keys(moments).forEach(function (m) { if (moments[m].length < 2) delete moments[m]; else if (!moments[m].some(function (x) { return x.c; })) moments[m][0].c = 1; });
     if (!Object.keys(moments).length) tab = 'all';
     $('ch-hint').textContent = 'Tap the ♥ on the ones you want edited, then send them to Dan.' + (C.n ? ' Your package has ' + photos(C.n) + (C.over ? ', and extra ones are ' + money(C.over) + ' each' + (deal() ? ' (' + deal() + ')' : '') + '.' : '.') : '') + ' These are quick previews: your edited photos come without the watermark.';
+    if (edited()) $('ch-hint').textContent = 'These are already edited. Tap the ♥ on the ones you want, then send them to Dan.' + (C.n ? ' ' + photos(C.n) + (C.n === 1 ? ' is' : ' are') + ' free' + (C.over ? ', and extra ones are ' + money(C.over) + ' each' + (deal() ? ' (' + deal() + ')' : '') : '') + '.' : '') + ' Yours come without the watermark.';
     $('rv-note').placeholder = 'Like: make photo 12 black and white';
     /* 12/12 Dan: 2 or 3 finished edits at the top so the client sees how picks can come out (watermarked, s\ pictures, look only) */
     var sm = G.styles.filter(function (s) { return s.w && s.h; }).map(function (s) { return Object.assign({ kind: 'sample' }, s); });
